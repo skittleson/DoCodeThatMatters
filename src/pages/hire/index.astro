@@ -55,6 +55,8 @@
       letter-spacing: -0.015em; line-height: 1.04; color: var(--ink);
     }
     .name .dot { color: var(--accent); }
+    .name.decoding { font-family: "SF Mono", "Inconsolata", "Roboto Mono", Menlo, Consolas, monospace; font-size: clamp(1.5rem, 4.6vw, 2.5rem); letter-spacing: 0.02em; }
+    .name .pad { color: var(--accent); }
     .tagline { margin-top: 1.75rem; font-size: 1.0625rem; color: var(--muted); letter-spacing: 0.015em; }
     .tagline strong { color: var(--ink); font-weight: 500; }
     .tagline .sep { color: var(--faint); margin: 0 0.6em; }
@@ -160,6 +162,22 @@
     .links-row a:hover { color: var(--accent); border-color: var(--accent); }
     .links-row .sep { margin: 0 0.75em; color: var(--faint); }
 
+    /* Personal */
+    .personal-groups { display: grid; gap: 2.5rem; }
+    .personal-group-label { font-size: 0.6875rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--faint); font-weight: 500; margin-bottom: 1.25rem; }
+    .personal-links { list-style: none; display: grid; gap: 0; }
+    .personal-links li { border-top: 1px solid var(--line); }
+    .personal-links li:first-child { border-top: none; }
+    .personal-links a {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem;
+      padding: 0.9375rem 0; text-decoration: none; color: var(--ink);
+      font-size: 0.9375rem; font-weight: 400; transition: color 0.25s ease, padding-left 0.25s ease;
+    }
+    .personal-links a .arrow { color: var(--faint); font-size: 0.8125rem; flex-shrink: 0; transition: color 0.25s ease, transform 0.25s ease; }
+    .personal-links a:hover { color: var(--accent); padding-left: 0.5rem; }
+    .personal-links a:hover .arrow { color: var(--accent); transform: translateX(4px); }
+    .personal-note { margin-top: 2rem; font-size: 0.875rem; color: var(--muted); line-height: 1.7; }
+
     /* Contact */
     .contact { text-align: center; padding: 4.5rem 0; }
     .contact-line { font-size: 1.0625rem; color: var(--muted); margin-bottom: 2rem; }
@@ -177,6 +195,17 @@
     /* Footer */
     .page-foot { border-top: 1px solid var(--line); padding: 2.5rem 0 3.5rem; text-align: center; }
     .page-foot p { font-size: 0.75rem; color: var(--faint); letter-spacing: 0.15em; text-transform: uppercase; }
+
+    /* Timeline pulse (current role) */
+    .role:first-of-type::before { animation: dot-pulse 2.4s ease-in-out infinite; }
+    @keyframes dot-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--bg), 0 0 0 4px rgba(213, 0, 28, 0); }
+      50% { box-shadow: 0 0 0 4px var(--bg), 0 0 0 9px rgba(213, 0, 28, 0.22); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
 
     /* Light theme */
     [data-theme="light"] {
@@ -208,7 +237,7 @@
   </button>
   <div class="page">
     <header class="hero">
-      <h1 class="name">Spencer Kittleson</h1>
+      <h1 class="name" data-decode="U3BlbmNlciBLaXR0bGVzb24=">Spencer Kittleson</h1>
       <p class="tagline">
         <strong>Agentic Forward Deployed Engineer</strong>
         <span class="sep">/</span>
@@ -224,7 +253,7 @@
       <p class="value-head">What you get when you hire me</p>
       <ul class="value-list">
         <li><span class="value-name">Migrations that don't break things.</span> Led a multi-year Mono to .NET migration where every step was reversible.</li>
-        <li><span class="value-name">A platform you can actually see.</span> Instrumented 80% with OpenTelemetry. Half the mysterious slowness tickets died on contact with a real trace.</li>
+        <li><span class="value-name">A platform you can actually see.</span> Instrumented high impact production code paths with OpenTelemetry. Near immediate production improvements with reproducible tickets.</li>
         <li><span class="value-name">Auth that holds up.</span> OAuth, OIDC, SAML, SCIM end to end. Okta provisioning and Salesforce integrations shipped to production.</li>
         <li><span class="value-name">A team that moves like a bigger one.</span> Mentored 10-12 engineers. Agentic tooling in the SDLC with an agent that ships QA-verified draft PRs.</li>
       </ul>
@@ -236,11 +265,11 @@
         I build agentic workflows that ship production code. Not demos. Real tickets, real PRs, real defects fixed while I sleep.
       </p>
       <ul class="value-list">
-        <li><span class="value-name">Batch defect-fix agents.</span> Agents that take a batch of unrelated GitHub issues, work independently in isolated worktrees, root-cause each one, and ship QA-verified draft PRs. Five defects fixed in one overnight run.</li>
+        <li><span class="value-name">Batch defect-fix agents.</span> Agents that take a batch of unrelated GitHub issues, work independently in isolated worktrees, root-cause each one, and ship QA-verified draft PRs. Defects reported and auto fixed in same day using context, team skills, team knowledge and tools provided.</li>
         <li><span class="value-name">Copilot-finding triage.</span> Agents that automatically resolve Copilot review comments on open PRs. Triage, fix, push.</li>
         <li><span class="value-name">Local model infrastructure.</span> Qwen3 configs tuned for 255k context, llama.cpp optimization for 8GB VRAM, Ollaya reranker integration. Running local models for real engineering work, not toys.</li>
         <li><span class="value-name">OpenFang agent OS.</span> Built and deployed an agent OS on EC2 that handles production incidents, schedules health checks, and manages tool approvals. Staging-health agent, incident triage, Terraform-guided deploys.</li>
-        <li><span class="value-name">Production incident response.</span> Triangulate slowness across CA1prod, EU1prod, US Production. API Gateway logs, site-specific debugging, LibreTexts outage response.</li>
+        <li><span class="value-name">Production incident response.</span> Triangulate slowness across multi-region deployments. API Gateway logs, site-specific debugging, customer outage response.</li>
       </ul>
     </section>
 
@@ -250,7 +279,7 @@
         <div class="cap-row"><span class="cap-cat">Platform architecture</span><span class="cap-terms">AWS / Azure / serverless, engineered to be scalable, secure, and safe to deploy</span></div>
         <div class="cap-row"><span class="cap-cat">Auth &amp; identity</span><span class="cap-terms">OAuth / OIDC / SAML / SCIM / token exchange</span></div>
         <div class="cap-row"><span class="cap-cat">Observability</span><span class="cap-terms">OpenTelemetry / distributed tracing / Grafana</span></div>
-        <div class="cap-row"><span class="cap-cat">Agentic development</span><span class="cap-terms">Local LLMs (Qwen, llama.cpp) / batch defect-fix agents / Copilot-finding triage / OpenFang agent OS / QA-verified PRs / cost transparency</span></div>
+        <div class="cap-row"><span class="cap-cat">Agentic development</span><span class="cap-terms">Claude / OpenCode / OpenChamber / OpenClaw, and many custom tools developed for teams</span></div>
         <div class="cap-row"><span class="cap-cat">Leadership</span><span class="cap-terms">Mentoring 10-12 engineers / Architecture decision records / code review / onboarding</span></div>
       </div>
     </section>
@@ -307,9 +336,9 @@
       </div>
 
       <div class="stats">
-        <div class="stat"><span class="stat-num">1,650+</span><span class="stat-label">Commits</span></div>
-        <div class="stat"><span class="stat-num">672</span><span class="stat-label">Merged PRs</span></div>
-        <div class="stat"><span class="stat-num">1,701+</span><span class="stat-label">Code reviews</span></div>
+        <div class="stat"><span class="stat-num" data-count="1650" data-suffix="+">1,650+</span><span class="stat-label">Commits</span></div>
+        <div class="stat"><span class="stat-num" data-count="672">672</span><span class="stat-label">Merged PRs</span></div>
+        <div class="stat"><span class="stat-num" data-count="1701" data-suffix="+">1,701+</span><span class="stat-label">Code reviews</span></div>
       </div>
       <p class="role-desc" style="text-align:center; margin-top:1rem;">Across the MindTouch/NICE years, as of 2026</p>
     </section>
@@ -327,8 +356,39 @@
       </p>
     </section>
 
+    <section class="section">
+      <div class="section-label"><span class="num">06</span><span class="label">Personal</span><span class="rule"></span></div>
+      <p class="lead">
+        The work I do when nobody is paying me. Home automation that runs without the cloud, and cameras pushed well past what the manufacturer intended.
+      </p>
+      <div class="personal-groups">
+        <div>
+          <div class="personal-group-label">Home automation</div>
+          <ul class="personal-links">
+            <li><a href="/home-automation-overnight-success/">Smart home devices should work without the internet<span class="arrow">&#8594;</span></a></li>
+            <li><a href="/i-scanned-the-ble-devices-around-my-house/">BLE devices around my house are sharing everything<span class="arrow">&#8594;</span></a></li>
+            <li><a href="/neosiren-tasmota-local-first-cloud-assisted-iot/">Local first, cloud assisted: a multi-sensor alarm<span class="arrow">&#8594;</span></a></li>
+            <li><a href="/automate-sprinkler-with-tasmota/">A sprinkler system for makers<span class="arrow">&#8594;</span></a></li>
+            <li><a href="/yet-another-garage-door-opener/">Yet another garage door opener<span class="arrow">&#8594;</span></a></li>
+            <li><a href="/raspberry-pi-bluetooth-proximity/">Detecting nearby Bluetooth devices with a Raspberry Pi<span class="arrow">&#8594;</span></a></li>
+            <li><a href="/power-switch-monitor/">Power switch monitor with an Arduino<span class="arrow">&#8594;</span></a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="personal-group-label">Hardware pushed further</div>
+          <ul class="personal-links">
+            <li><a href="/hacking-sony-a6000-for-modernization/">Hacking a Sony A6000 for modern features<span class="arrow">&#8594;</span></a></li>
+            <li><a href="/hacking-sony-a6000-more/">Sony A6000 part 2: time-lapse and FTP uploads<span class="arrow">&#8594;</span></a></li>
+            <li><a href="/sony-a6000-a6400-research/">Sony A6400 custom firmware: what actually works<span class="arrow">&#8594;</span></a></li>
+            <li><a href="/sony-camera-part3/">Sony camera hacking, part 3<span class="arrow">&#8594;</span></a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="personal-note">None of this is client work. It is the same instinct applied to whatever is in front of me: read the protocol, find the seam, make the thing do something it was never sold to do.</p>
+    </section>
+
     <section class="section contact">
-      <div class="section-label"><span class="num">06</span><span class="label">Contact</span><span class="rule"></span></div>
+      <div class="section-label"><span class="num">07</span><span class="label">Contact</span><span class="rule"></span></div>
       <p class="contact-line">Use the contact form or reach out on LinkedIn.</p>
       <div class="contact-links">
         <a class="primary" href="/about/">Contact form</a>
@@ -355,6 +415,76 @@
           try { localStorage.setItem('theme', next); } catch (_) {}
         });
       }
+
+      // Hero decode: base64 in, name out
+      (function () {
+        var name = document.querySelector('.name');
+        var encoded = name && name.getAttribute('data-decode');
+        if (!encoded || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var final = name.textContent;
+        var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+        var frame = 0;
+        var total = 68;
+        name.classList.add('decoding');
+        function padOut(s) {
+          var idx = s.indexOf('=');
+          if (idx === -1) return s;
+          return s.slice(0, idx) + '<span class="pad">' + s.slice(idx) + '</span>';
+        }
+        function tick() {
+          var revealed = Math.floor((frame / total) * encoded.length);
+          var out = '';
+          for (var i = 0; i < encoded.length; i++) {
+            if (i < revealed || encoded[i] === '=') out += encoded[i];
+            else out += chars[Math.floor(Math.random() * chars.length)];
+          }
+          name.innerHTML = padOut(out);
+          frame++;
+          if (frame <= total) {
+            setTimeout(tick, 70);
+          } else {
+            name.classList.remove('decoding');
+            name.textContent = final;
+          }
+        }
+        tick();
+      })();
+
+      // Stat counters
+      (function () {
+        var stats = document.querySelectorAll('.stat-num[data-count]');
+        if (!stats.length) return;
+        function format(n) { return n.toLocaleString('en-US'); }
+        function run(el) {
+          var target = parseInt(el.dataset.count, 10);
+          var suffix = el.dataset.suffix || '';
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            el.textContent = format(target) + suffix;
+            return;
+          }
+          var start = null;
+          var dur = 1400;
+          function step(ts) {
+            if (!start) start = ts;
+            var p = Math.min((ts - start) / dur, 1);
+            var eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = format(Math.round(target * eased)) + suffix;
+            if (p < 1) requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        }
+        var seen = new WeakSet();
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting && !seen.has(e.target)) {
+              seen.add(e.target);
+              run(e.target);
+              io.unobserve(e.target);
+            }
+          });
+        }, { threshold: 0.4 });
+        stats.forEach(function (el) { io.observe(el); });
+      })();
     })();
   </script>
 </body>

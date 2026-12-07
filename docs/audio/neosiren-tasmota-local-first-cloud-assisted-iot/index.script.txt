@@ -1,57 +1,19 @@
-Here is the spoken script for your blog post.
+Welcome to the guide on flashing a NEO Coolcam Siren multisensor — temperature and humidity — with Tasmota, for a local network first setup. The device is a small alarm siren with a temperature and humidity sensor inside, and the goal is to get it talking on your local network rather than through a cloud service.
 
-***
+You will need two components. First, the NEO Coolcam Siren Multisensor itself, the device being flashed. Second, a Serial-to-USB adapter, which connects the ESP8266 chip inside the device to your computer for flashing; you can find that link on the blog post.
 
-So, this guide is about flashing a NEO Coolcam Siren, which also has a temperature and humidity multisensor built in, with Tasmota. The goal here is to get a local-network-first setup running.
+To start the wiring, you need to solder onto the PCB. Flip the device over, rotate the plate at the back to expose the battery holder, and remove the three screws. This is the tricky part — getting all the connections right. The Serial-to-USB adapter goes on the ESP8266 pads, and one rule matters: GPIO0 must be connected to ground, GND, so the chip boots into flash mode. Here is the full wiring: GPIO0 to GND, GND to GND, TX to RX, RX to TX, and 3.3 volts to 3.3 volts.
 
-Let’s start by looking at the components you will need. First, you obviously need the NEO Coolcam Siren Multisensor itself; that is the device we are modifying. Second, you will need a serial-to-USB adapter. You can find this on Amazon if you need to buy one. Its purpose is to connect the ESP8266 chip inside the device to your PC so you can actually flash it.
+The image here shows the soldering points marked up on the device. The next image shows the multisensor wired up to the flasher, all connections made.
 
-Now, for the wiring guide. This is a condensed version of the process. If you want a full getting-started guide, you can find that in the official Tasmota documentation online. To flash this specific device, you will need to solder onto the PCB. There is a plate on the back that needs to be rotated to expose the battery holder. Once that is open, go ahead and remove the three screws.
+Now for flashing. Install esptool — PyPI was quick for this — then run the flash command in a terminal, with the port changed to match your machine. It works the same whether you are on a Mac, Linux, or Windows. The flash writes the tasmota-sensors binary to the chip at offset zero, with a one megabyte flash and the correct data format. The image shows the flashing process in progress. If you prefer a point and click approach, there is a GUI option called Tasmotizer, which you can find on the blog post. After flashing, connect to the access point the device creates to configure the default WiFi and connect it to your local network.
 
-The tricky part is making all the connections via soldering. Remember, you need that serial-to-USB adapter. Here is how the connections should look between the device and the flasher:
-First, connect GPIO0 on the Neo Coolcam to Ground, or GND, on the flasher.
-Second, connect GND on the Neo Coolcam to GND on the flasher.
-Third, connect TX on the Neo Coolcam to RX on the flasher.
-Fourth, connect RX on the Neo Coolcam to TX on the flasher.
-And finally, connect 3.3 volts on the Neo Coolcam to 3.3 volts on the flasher.
+Next, configuration. Apply the template named Neo Siren 3in1 in the Configure Other section — that is the template link you can find on the blog post. It is a JSON template with a specific base number, 54, that registers the device as a Tuya module. Then run a few console commands: set the backlog option for fast power cycling and Tuya registration, enable the Tuya option, register Module 54; map TuyaMCU 11 and 104 to link the alarm siren and LED to a toggle switch; map TuyaMCU 71 and 105 for indoor temperature; map TuyaMCU 73 and 106 for indoor humidity; set temperature resolution to one decimal so it shows 29.1 instead of 291; and disable the temperature and humidity alarms with TuyaSend2 commands, leaving that to a rule instead. All of this assumes MQTT is configured — without MQTT, the temperature and humidity data will not show. To undo, turn off the option with SetOption66 0. Optionally run TuyaSend0 to set the dpId states, so the device polls and reports data every so often. The caveat: updates do not always include both temperature and humidity, and that has to be handled later.
 
-There is an image in the post showing the soldering points marked up on the device, and another one showing the finalized soldering job where everything is wired to the flasher.
+The image here shows the Tasmota web UI with the Tuya temperature, humidity, and siren LED power toggle. There is also a log line visible in the post showing the sensor data arriving — a tele message on the sensor topic with the timestamp, the TuyaSNS object containing temperature and humidity, and the temperature unit in Celsius.
 
-Next, let’s talk about flashing. First, you need to install esptool. You can do this quickly using PyPi. In your terminal, just run the command: pip install esptool.
+In Node-RED, set up an MQTT node subscribing to the sensor topic, replacing the placeholder ID with your MQTT full topic from the Tasmota Information screen — Information, then MQTT Full Topic. Add a function node that tolerates temperature and humidity being undefined, since updates do not always include both. You can also add a measurement field, such as siren-tv, to feed Graphana or similar. The function parses the incoming payload, checks for the TuyaSNS object, and builds a new payload containing only the values that are present — temperature copied as-is, humidity multiplied by ten — and returns an error if parsing fails. To turn the siren on or off remotely, send ON or OFF to the command topic, cmnd, the device ID, and power; the state returns on the stat topic, the device ID, and power.
 
-Once that is installed, it is time to flash. Change the port to whatever COM port or serial port your device is on, and then run the following command in the terminal. This works whether you are on a Mac, Linux, or Windows when using PyPi. The command is: esptool, then dash-dash-port, then your port number like COM3, then write_flash, then dash-f-s 1MB, then dash-f-m dout, then 0x0, and finally the filename tasmota-sensors.bin.
+A few quick answers for the record. How do you flash Tasmota on this Neo Coolcam siren multisensor? Open the case, remove the three screws, solder the Serial-to-USB adapter to the ESP8266 pads with GPIO0 to GND, GND to GND, TX to RX, RX to TX, and 3.3 volts to 3.3 volts, then install esptool and run the flash command, or use the Tasmotizer GUI, and connect to the access point to set up local WiFi. What Tasmota commands configure the multisensor? Apply the Neo Siren 3in1 template with base 54, then the backlog and Tuya options, Module 54, TuyaMCU 11 and 104 for the siren toggle, TuyaMCU 71 and 105 for temperature, TuyaMCU 73 and 106 for humidity, TempRes 1 for one decimal, and make sure MQTT is configured; undo with SetOption66 0. How do you turn it on and off over MQTT? Send ON or OFF to the command topic for power, and read the state back from the stat topic for power; subscribe to the sensor topic in Node-RED with a function node that tolerates undefined values.
 
-There is an image in the post showing what this looks like in the terminal while it is flashing. If you prefer a graphical interface instead of the command line, you can use a GUI tool called Tasmotizer.
-
-After flashing, you need to connect to the access point that the device creates to configure its default WiFi so it connects to your local network.
-
-Now, for configuration. In the "Configure Other" section of the Tasmota web interface, you need to apply a template. The specific template for this Neo Coolcam can be found on Blakadder’s templates page. If you copy and paste that template in, it will set up the GPIOs correctly.
-
-Next, there are some specific Tasmota console commands you should run to configure the sensor behavior. Let’s go through them one by one.
-First, run: Backlog SetOption65 1; SetOption66 1; Module 54. This enables fast power cycle and registers the device as a Tuya module with module ID 54.
-Second, run: TuyaMCU 11,104. This maps the alarm siren and LED to a toggle switch.
-Third, run: TuyaMCU 71,105. This maps the indoor temperature reading.
-Fourth, run: TuyaMCU 73,106. This maps the indoor humidity reading.
-Fifth, run: TempRes 1. This sets the temperature resolution so that instead of seeing a value like 291, you will see 29.1 degrees.
-Sixth, run: TuyaSend2 113,0. This disables the built-in temperature alarm, as you want to handle that logic with a rule instead.
-And seventh, run: TuyaSend2 114,0. This disables the built-in humidity alarm for the same reason.
-
-All of this assumes you have MQTT configured. The temperature and humidity data will not show up in the UI unless MQTT is set up. If you ever want to undo that specific setting, you can use SetOption66 0. It is also optional but good practice to ensure the dpId states are set by running TuyaSend0.
-
-Once everything is hooked up, the data will be polled and reported every so often. However, there is a caveat: it does not always send both temperature and humidity; sometimes one might be missing. We have to account for that later in our logic.
-
-In the post, there is a log snippet that shows what the MQTT message looks like when it arrives. It shows a time stamp and the TuyaSNS object containing the Temperature and Humidity values.
-
-There is also a screenshot of the final result in the Tasmota Web UI, showing the Tuya temperature, humidity, and the siren/LED power toggle all working locally.
-
-I have also considered using rules to catch the Tuya event and then publish the MQTT message within that rule, but let’s look at NodeRed next.
-
-For NodeRed and other smart logic: First, set up an MQTT node. You need to subscribe to the topic tele/tasmota, followed by the ID of your device, slash SENSOR. You can find the correct ID on the Tasmota Information screen under "MQTT Full Topic."
-
-Next, add a function node. This node needs to handle cases where temperature and/or humidity are undefined. It is also optional to add metadata such as a measurement name for use in Graphana.
-
-The code inside that function node does a few things. It sets a measurement variable to 'siren-tv'. Then, it tries to parse the JSON payload. If the TuyaSNS object exists, it initializes a new payload object. It checks if there is a Temperature value and copies it over. It also checks for a Humidity value; if it exists, it multiplies that humidity value by 10 before copying it to the new payload. If anything goes wrong during this parsing, it logs an error saying "unable to get temp and humidity" and stops. Finally, it returns the message.
-
-To turn on the siren remotely, you can send either "ON" or "OFF" to the MQTT topic cmnd/tasmota, followed by your device ID, slash POWER. When you do this, a return MQTT message will be sent back with the status at stat/tasmota, your device ID, slash POWER.
-
-For further reading, you can check out the Blakadder templates page, the Tasmota TuyaMCU documentation, or a gist shared by Patrickdk77 on GitHub for more details on these configurations.
+For resources, the blog post links to the Tasmota template page for the Neo Coolcam, a gist with related notes, and the Tasmota TuyaMCU documentation — you can find all of those links on the blog post.
