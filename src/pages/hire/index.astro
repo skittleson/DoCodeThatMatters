@@ -14,14 +14,28 @@
   <meta property="og:description" content="Agentic Forward Deployed Engineer available for work. Platform modernization, auth and SSO, observability." />
   <meta property="og:type" content="profile" />
   <meta property="og:url" content="https://docodethatmatters.com/hire/" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://docodethatmatters.com/images/hire-og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://docodethatmatters.com/images/hire-og.png" />
+  <script type="application/ld+json" is:inline>
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Spencer Kittleson",
+    "jobTitle": "Agentic Forward Deployed Engineer",
+    "url": "https://docodethatmatters.com/hire/",
+    "sameAs": ["https://github.com/skittleson", "https://www.linkedin.com/in/skittleson/"]
+  }
+  </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0b'/%3E%3Ctext x='32' y='43' font-family='Georgia, serif' font-size='34' font-weight='700' fill='%23eceae5' text-anchor='middle'%3ES%3C/text%3E%3Ccircle cx='46' cy='42' r='4' fill='%23d5001c'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #0a0a0b;
       --ink: #eceae5;
       --muted: #8a8781;
-      --faint: #57544e;
+      --faint: #807d76;
       --line: rgba(236, 234, 229, 0.10);
       --accent: #d5001c;
     }
@@ -53,6 +67,7 @@
     .name {
       font-size: clamp(2.75rem, 9vw, 4.75rem); font-weight: 200;
       letter-spacing: -0.015em; line-height: 1.04; color: var(--ink);
+      min-height: 1.04em;
     }
     .name .dot { color: var(--accent); }
     .name.decoding { font-family: "SF Mono", "Inconsolata", "Roboto Mono", Menlo, Consolas, monospace; font-size: clamp(1.5rem, 4.6vw, 2.5rem); letter-spacing: 0.02em; }
@@ -60,6 +75,13 @@
     .tagline { margin-top: 1.75rem; font-size: 1.0625rem; color: var(--muted); letter-spacing: 0.015em; }
     .tagline strong { color: var(--ink); font-weight: 500; }
     .tagline .sep { color: var(--faint); margin: 0 0.6em; }
+    .hero-cta { margin-top: 2.25rem; }
+    .hero-cta a {
+      display: inline-block; padding: 0.8rem 2rem; text-decoration: none;
+      font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 500;
+      color: var(--ink); border: 1px solid var(--line); transition: all 0.25s ease;
+    }
+    .hero-cta a:hover { border-color: var(--accent); color: var(--accent); }
 
     /* Section label */
     .section { padding: 3.5rem 0; border-top: 1px solid var(--line); }
@@ -212,7 +234,7 @@
       --bg: #f6f5f2;
       --ink: #17171a;
       --muted: #5c5a55;
-      --faint: #93908a;
+      --faint: #737068;
       --line: rgba(23, 23, 26, 0.12);
       --accent: #b00018;
     }
@@ -243,38 +265,39 @@
         <span class="sep">/</span>
         Available for work
       </p>
+      <p class="hero-cta"><a href="/about/#contact">Get in touch</a></p>
     </header>
 
     <section class="section">
-      <div class="section-label"><span class="num">01</span><span class="label">Value</span><span class="rule"></span></div>
+      <div class="section-label"><span class="num">01</span><h2 class="label">Value</h2><span class="rule"></span></div>
       <p class="lead">
-        Twenty years in the profession, the last eight modernizing an enterprise SaaS platform used by customers worldwide. I take systems that work and make them observable, secure, and faster to change.
+        Twenty years in the profession, the last eight modernizing an enterprise SaaS platform used by customers worldwide. I take systems that work and make them easier to observe, secure, and change.
       </p>
       <p class="value-head">What you get when you hire me</p>
       <ul class="value-list">
         <li><span class="value-name">Migrations that don't break things.</span> Led a multi-year Mono to .NET migration where every step was reversible.</li>
-        <li><span class="value-name">A platform you can actually see.</span> Instrumented high impact production code paths with OpenTelemetry. Near immediate production improvements with reproducible tickets.</li>
+        <li><span class="value-name">A platform you can actually see.</span> Instrumented high impact production code paths with OpenTelemetry, then fixed the hot spots it exposed. Each one a reproducible ticket, most within the first weeks.</li>
         <li><span class="value-name">Auth that holds up.</span> OAuth, OIDC, SAML, SCIM end to end. Okta provisioning and Salesforce integrations shipped to production.</li>
-        <li><span class="value-name">A team that moves like a bigger one.</span> Mentored 10-12 engineers. Agentic tooling in the SDLC with an agent that ships QA-verified draft PRs.</li>
+        <li><span class="value-name">A team that moves like a bigger one.</span> Mentored 10-12 engineers. Agents in the SDLC that ship QA-verified draft PRs.</li>
       </ul>
     </section>
 
     <section class="section">
-      <div class="section-label"><span class="num">02</span><span class="label">Agentic SDLC</span><span class="rule"></span></div>
+      <div class="section-label"><span class="num">02</span><h2 class="label">Agentic SDLC</h2><span class="rule"></span></div>
       <p class="lead">
         I build agentic workflows that ship production code. Not demos. Real tickets, real PRs, real defects fixed while I sleep.
       </p>
       <ul class="value-list">
-        <li><span class="value-name">Batch defect-fix agents.</span> Agents that take a batch of unrelated GitHub issues, work independently in isolated worktrees, root-cause each one, and ship QA-verified draft PRs. Defects reported and auto fixed in same day using context, team skills, team knowledge and tools provided.</li>
+        <li><span class="value-name">Batch defect-fix agents.</span> Agents that take a batch of unrelated GitHub issues, work independently in isolated worktrees, root-cause each one, and ship QA-verified draft PRs. A defect reported in the morning ships as a verified PR by the afternoon. The agents work from the team's own skills, knowledge base, and tools.</li>
         <li><span class="value-name">Copilot-finding triage.</span> Agents that automatically resolve Copilot review comments on open PRs. Triage, fix, push.</li>
-        <li><span class="value-name">Local model infrastructure.</span> Qwen3 configs tuned for 255k context, llama.cpp optimization for 8GB VRAM, SystemOne reranker integration. Running local models for real engineering work, not toys.</li>
+        <li><span class="value-name">Local model infrastructure.</span> Qwen3 configs tuned for 255k context, llama.cpp optimization for 8GB VRAM, SystemOne reranker integration. Running local models for real engineering work.</li>
         <li><span class="value-name">OpenFang agent OS.</span> Built and deployed an agent OS on EC2 that handles production incidents, schedules health checks, and manages tool approvals. Staging-health agent, incident triage, Terraform-guided deploys.</li>
         <li><span class="value-name">Production incident response.</span> Triangulate slowness across multi-region deployments. API Gateway logs, site-specific debugging, customer outage response.</li>
       </ul>
     </section>
 
     <section class="section">
-      <div class="section-label"><span class="num">03</span><span class="label">Capabilities</span><span class="rule"></span></div>
+      <div class="section-label"><span class="num">03</span><h2 class="label">Capabilities</h2><span class="rule"></span></div>
       <div class="cap-matrix">
         <div class="cap-row"><span class="cap-cat">Platform architecture</span><span class="cap-terms">AWS / Azure / serverless, engineered to be scalable, secure, and safe to deploy</span></div>
         <div class="cap-row"><span class="cap-cat">Auth &amp; identity</span><span class="cap-terms">OAuth / OIDC / SAML / SCIM / token exchange</span></div>
@@ -285,7 +308,7 @@
     </section>
 
     <section class="section">
-      <div class="section-label"><span class="num">04</span><span class="label">Experience</span><span class="rule"></span></div>
+      <div class="section-label"><span class="num">04</span><h2 class="label">Experience</h2><span class="rule"></span></div>
 
       <div class="timeline">
 
@@ -294,7 +317,7 @@
         <div class="role-company">NiCE</div>
         <p class="role-desc">Modernizing NICE Knowledge (formerly MindTouch)</p>
         <ul class="projects">
-          <li><span class="proj-name">Okta Integration - On Demand Provisioning.</span> Extended an Okta SAML Integration to have SCIM v2 on demand provisioning with MindTouch/CxOne Experts core systems.</li>
+          <li><span class="proj-name">Okta Integration - On Demand Provisioning.</span> Extended an Okta SAML Integration to have SCIM v2 on demand provisioning with MindTouch/CXone Expert core systems.</li>
           <li><span class="proj-name">Instant Translation.</span> Enables customers to extend their global reach by delivering knowledge in a user's first language. With over 70 languages, Instant Translation makes knowledge available immediately, anywhere.</li>
         </ul>
       </div>
@@ -327,9 +350,9 @@
         <div class="role-head"><h3 class="role-title">IT Manager</h3><span class="role-dates">2006 - 2016</span></div>
         <div class="role-company">Travel To Go</div>
         <ul class="projects">
-          <li><span class="proj-name">Email Campaign System.</span> Website responsible for sending thousands of 'member only' white label travel promotions emails. Maintains email campaign standards to achieve a high deliver rate.</li>
-          <li><span class="proj-name">White Label Travel Membership Website.</span> Built a white label travel membership website as a concierge service for travel vacations. Primary focus is providing condominium inventory, exclusive packages, and important travel information to end members.</li>
-          <li><span class="proj-name">Billing System.</span> Software as a service solution to streamline billing while considerably reducing operating costs. Design email invoice notifications to send to clients with identity verification.</li>
+          <li><span class="proj-name">Email Campaign System.</span> Website responsible for sending thousands of 'member only' white label travel promotions emails. Maintained email campaign standards to achieve a high delivery rate.</li>
+          <li><span class="proj-name">White Label Travel Membership Website.</span> Built a white label travel membership website as a concierge service for travel vacations, providing condominium inventory, exclusive packages, and travel information to end members.</li>
+          <li><span class="proj-name">Billing System.</span> Software as a service solution that streamlined billing and considerably reduced operating costs. Designed email invoice notifications to send to clients with identity verification.</li>
         </ul>
       </div>
 
@@ -344,7 +367,7 @@
     </section>
 
     <section class="section">
-      <div class="section-label"><span class="num">05</span><span class="label">Selected writing</span><span class="rule"></span></div>
+      <div class="section-label"><span class="num">05</span><h2 class="label">Selected writing</h2><span class="rule"></span></div>
       <ul class="writing">
         <li><a href="/home-automation-overnight-success/">Smart home devices should work without the internet<span class="arrow">&#8594;</span></a></li>
         <li><a href="/oauth-token-exchange-sso-demo/">OAuth token exchange: the security tradeoff<span class="arrow">&#8594;</span></a></li>
@@ -357,7 +380,7 @@
     </section>
 
     <section class="section">
-      <div class="section-label"><span class="num">06</span><span class="label">Personal</span><span class="rule"></span></div>
+      <div class="section-label"><span class="num">06</span><h2 class="label">Personal</h2><span class="rule"></span></div>
       <p class="lead">
         The work I do when nobody is paying me. Home automation that runs without the cloud, and cameras pushed well past what the manufacturer intended.
       </p>
@@ -365,7 +388,6 @@
         <div>
           <div class="personal-group-label">Home automation</div>
           <ul class="personal-links">
-            <li><a href="/home-automation-overnight-success/">Smart home devices should work without the internet<span class="arrow">&#8594;</span></a></li>
             <li><a href="/i-scanned-the-ble-devices-around-my-house/">BLE devices around my house are sharing everything<span class="arrow">&#8594;</span></a></li>
             <li><a href="/neosiren-tasmota-local-first-cloud-assisted-iot/">Local first, cloud assisted: a multi-sensor alarm<span class="arrow">&#8594;</span></a></li>
             <li><a href="/automate-sprinkler-with-tasmota/">A sprinkler system for makers<span class="arrow">&#8594;</span></a></li>
@@ -388,10 +410,10 @@
     </section>
 
     <section class="section contact">
-      <div class="section-label"><span class="num">07</span><span class="label">Contact</span><span class="rule"></span></div>
+      <div class="section-label"><span class="num">07</span><h2 class="label">Contact</h2><span class="rule"></span></div>
       <p class="contact-line">Use the contact form or reach out on LinkedIn.</p>
       <div class="contact-links">
-        <a class="primary" href="/about/">Contact form</a>
+        <a class="primary" href="/about/#contact">Contact form</a>
         <a href="https://www.linkedin.com/in/skittleson/">LinkedIn</a>
       </div>
       <p class="education">Education: San Diego Miramar College, Computer Science</p>
