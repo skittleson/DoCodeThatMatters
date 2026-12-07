@@ -14,6 +14,7 @@ from main import (
     TTS_SYSTEM_PROMPT,
     _build_tts_prompt,
     _request_tts_script,
+    _strip_tts_preamble,
     generate_tts_scripts,
     _select_audio_source,
     _mirror_to_docs_audio,
@@ -269,6 +270,62 @@ class TestRequestTtsScript:
                 assert False, "expected HTTPError"
             except requests.RequestException:
                 pass
+
+
+class TestStripTtsPreamble:
+    def test_strips_leading_spoken_script_preamble(self):
+        text = "Here is the spoken-word script for your blog post.\n\nHey there! Real content."
+        assert _strip_tts_preamble(text) == "Hey there! Real content."
+
+    def test_strips_preamble_and_star_separator(self):
+        text = "Here is the spoken script for your blog post.\n\n***\n\nReal content here."
+        assert _strip_tts_preamble(text) == "Real content here."
+
+    def test_strips_preamble_based_on_blog_post(self):
+        text = "Here is the spoken script based on the blog post.\n\nThe guide is about..."
+        assert _strip_tts_preamble(text) == "The guide is about..."
+
+    def test_leaves_clean_text_untouched(self):
+        text = "Hey there! This is the actual spoken script."
+        assert _strip_tts_preamble(text) == text
+
+    def test_leaves_real_here_is_sentence(self):
+        # "Here is how to build a shed" is genuine content, not meta-chatter.
+        text = "Here is how to build a shed. First, gather lumber."
+        assert _strip_tts_preamble(text) == text
+
+    def test_strips_only_leading_separators(self):
+        text = "***\n\nReal content."
+        assert _strip_tts_preamble(text) == "Real content."
+
+    def test_strips_multiple_leading_meta_lines(self):
+        text = "Here is the spoken script.\n\n***\n\nReal content."
+        assert _strip_tts_preamble(text) == "Real content."
+
+    def test_preserves_mid_script_content(self):
+        # Only LEADING junk is stripped; a later "Here is ..." sentence stays.
+        text = "Here is the spoken script for your blog post.\n\nIntro line.\n\nHere is the gear list."
+        assert _strip_tts_preamble(text) == "Intro line.\n\nHere is the gear list."
+
+
+class TestRequestTtsScriptStripsPreamble:
+    def _resp(self, content):
+        fake_resp = MagicMock()
+        fake_resp.raise_for_status.return_value = None
+        fake_resp.json.return_value = {
+            "choices": [{"message": {"content": content}}]
+        }
+        return fake_resp
+
+    def test_request_strips_preamble_end_to_end(self):
+        content = (
+            "Here is the spoken-word script for your blog post.\n\n***\n\n"
+            "Hey there! In this post, I'm diving into a fun project."
+        )
+        with patch("main.requests.post", return_value=self._resp(content)):
+            out = _request_tts_script("md", "http://host/v1", "m")
+        assert out == "Hey there! In this post, I'm diving into a fun project."
+        assert "Here is the spoken-word script" not in out
 
 
 class TestTtsPrompt:

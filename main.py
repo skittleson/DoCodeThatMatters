@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import io
 import os
+import re
 import requests
 import numpy
 from bs4 import BeautifulSoup
@@ -273,6 +274,41 @@ def _build_tts_prompt(markdown):
     return "Rewrite the following blog post markdown into a spoken script:\n\n" + markdown
 
 
+# Leading "assistant meta-chatter" the TTS model sometimes prefixes to the
+# spoken script instead of emitting only the script itself, e.g.
+#   "Here is the spoken-word script for your blog post."
+#   "Here is the spoken script based on the blog post."
+# followed by a "***"/"---" separator line. Kokoro would read that chatter
+# aloud as the first sentence, so strip it before synthesis.
+_TTS_META_LINE_RE = re.compile(
+    r"""^\s*here(?:'s| is)\b(?=[^\n]*\b(?:script|spoken|blog\s+post|narration|recorded|audio)\b)""",
+    re.IGNORECASE,
+)
+_TTS_SEPARATOR_RE = re.compile(r"^\s*[*_-]{3,}\s*$")
+
+
+def _strip_tts_preamble(text):
+    """
+    Remove leading assistant meta-chatter ("Here is the spoken script...",
+    "***" separators) from an LLM-generated spoken script, leaving only the
+    spoken content. Only the leading run of meta/separator/blank lines is
+    removed; a later genuine "Here is ..." sentence is preserved.
+    """
+    lines = text.split("\n")
+    i = 0
+    n = len(lines)
+    while i < n:
+        line = lines[i]
+        if not line.strip():
+            i += 1
+            continue
+        if _TTS_META_LINE_RE.match(line) or _TTS_SEPARATOR_RE.match(line):
+            i += 1
+            continue
+        break
+    return "\n".join(lines[i:]).strip()
+
+
 def _request_tts_script(markdown, base_url, model, api_key=""):
     """
     Send the markdown to an OpenAI-compatible /chat/completions endpoint (stream
@@ -320,6 +356,11 @@ def _request_tts_script(markdown, base_url, model, api_key=""):
     # drop everything up to and including the last one before returning.
     if "</think>" in content:
         content = content.rsplit("</think>", 1)[-1].strip()
+
+    # Defensive: the TTS model sometimes prefixes its output with assistant
+    # meta-chatter ("Here is the spoken script for your blog post." + "***")
+    # instead of emitting only the script. Strip it so Kokoro doesn't read it.
+    content = _strip_tts_preamble(content)
     return content
 
 
