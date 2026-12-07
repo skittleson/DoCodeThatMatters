@@ -1,0 +1,361 @@
+---
+// Standalone luxury resume page. No BaseLayout: its own full HTML document.
+---
+<!DOCTYPE html>
+<html lang="en-US" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spencer Kittleson - Agentic Forward Deployed Engineer</title>
+  <meta name="description" content="Spencer Kittleson. Agentic Forward Deployed Engineer available for work. Platform modernization, auth and SSO, observability, and agentic development tooling. Twenty years in the profession, the last eight at NICE (formerly MindTouch)." />
+  <meta name="robots" content="INDEX,FOLLOW" />
+  <link rel="canonical" href="https://docodethatmatters.com/hire/" />
+  <meta property="og:title" content="Spencer Kittleson - Agentic Forward Deployed Engineer" />
+  <meta property="og:description" content="Agentic Forward Deployed Engineer available for work. Platform modernization, auth and SSO, observability." />
+  <meta property="og:type" content="profile" />
+  <meta property="og:url" content="https://docodethatmatters.com/hire/" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0b'/%3E%3Ctext x='32' y='43' font-family='Georgia, serif' font-size='34' font-weight='700' fill='%23eceae5' text-anchor='middle'%3ES%3C/text%3E%3Ccircle cx='46' cy='42' r='4' fill='%23d5001c'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0a0a0b;
+      --ink: #eceae5;
+      --muted: #8a8781;
+      --faint: #57544e;
+      --line: rgba(236, 234, 229, 0.10);
+      --accent: #d5001c;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, "Segoe UI", sans-serif;
+      font-weight: 300;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    .page { max-width: 780px; margin: 0 auto; padding: 0 2rem; }
+
+    /* Hero */
+    .hero { position: relative; text-align: center; padding: 7rem 0 6rem; overflow: hidden; }
+    .hero::before {
+      content: ""; position: absolute; top: -30%; left: 50%; transform: translateX(-50%);
+      width: 640px; height: 640px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(213, 0, 28, 0.07) 0%, transparent 68%);
+      pointer-events: none;
+    }
+    .eyebrow {
+      font-size: 0.6875rem; letter-spacing: 0.4em; text-transform: uppercase;
+      color: var(--muted); font-weight: 500; margin-bottom: 2.25rem;
+    }
+    .name {
+      font-size: clamp(2.75rem, 9vw, 4.75rem); font-weight: 200;
+      letter-spacing: -0.015em; line-height: 1.04; color: var(--ink);
+    }
+    .name .dot { color: var(--accent); }
+    .tagline { margin-top: 1.75rem; font-size: 1.0625rem; color: var(--muted); letter-spacing: 0.015em; }
+    .tagline strong { color: var(--ink); font-weight: 500; }
+    .tagline .sep { color: var(--faint); margin: 0 0.6em; }
+
+    /* Section label */
+    .section { padding: 3.5rem 0; border-top: 1px solid var(--line); }
+    .section-label { display: flex; align-items: center; gap: 1rem; margin-bottom: 2.5rem; }
+    .section-label .num { font-size: 0.75rem; font-weight: 500; color: var(--accent); letter-spacing: 0.1em; }
+    .section-label .label {
+      font-size: 0.6875rem; letter-spacing: 0.35em; text-transform: uppercase;
+      color: var(--muted); font-weight: 500; white-space: nowrap;
+    }
+    .section-label .rule { flex: 1; height: 1px; background: var(--line); }
+
+    /* Profile lead */
+    .lead { font-size: 1.1875rem; line-height: 1.8; color: var(--ink); font-weight: 300; max-width: 640px; text-align: justify; }
+    .lead .sub { color: var(--muted); }
+
+    /* Value list */
+    .value-head {
+      margin-top: 2.5rem; margin-bottom: 1.25rem;
+      font-size: 0.6875rem; letter-spacing: 0.35em; text-transform: uppercase;
+      color: var(--muted); font-weight: 500;
+    }
+    .value-list { list-style: none; }
+    .value-list li {
+      font-size: 0.9375rem; color: var(--muted); line-height: 1.7;
+      padding: 0.75rem 0 0.75rem 1.5rem; border-top: 1px solid var(--line); position: relative;
+    }
+    .value-list li:first-child { border-top: none; }
+    .value-list li::before {
+      content: ""; position: absolute; left: 0; top: 1.35rem; width: 6px; height: 1px; background: var(--accent);
+    }
+    .value-name { color: var(--ink); font-weight: 500; }
+
+    /* Capabilities: compact keyword matrix */
+    .cap-matrix { display: grid; grid-template-columns: 160px 1fr; gap: 0.375rem 2rem; align-items: baseline; }
+    .cap-row { display: contents; }
+    .cap-cat {
+      font-size: 0.6875rem; letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--accent); font-weight: 500; padding: 0.5rem 0;
+    }
+    .cap-terms { font-size: 0.9375rem; color: var(--muted); line-height: 1.7; padding: 0.5rem 0; }
+
+    /* Theme toggle */
+    .theme-toggle {
+      position: fixed; top: 1.25rem; right: 1.25rem; z-index: 10;
+      width: 2.25rem; height: 2.25rem; border-radius: 50%;
+      border: 1px solid var(--line); background: var(--bg); color: var(--muted);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: color 0.25s, border-color 0.25s;
+    }
+    .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+    .theme-toggle svg { width: 1rem; height: 1rem; }
+    .theme-toggle .icon-sun { display: none; }
+    [data-theme="light"] .theme-toggle .icon-sun { display: block; }
+    [data-theme="light"] .theme-toggle .icon-moon { display: none; }
+
+    /* Experience */
+    .timeline { position: relative; }
+    .timeline::before {
+      content: ""; position: absolute; left: 3px; top: 0.7rem; bottom: 0.7rem; width: 1px;
+      background: linear-gradient(180deg, var(--accent) 0%, var(--line) 25%, var(--line) 100%);
+    }
+    .role { position: relative; padding: 1.75rem 0 1.75rem 2rem; }
+    .role::before {
+      content: ""; position: absolute; left: 0; top: 2.05rem; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 0 4px var(--bg);
+    }
+    .role-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+    .role-title { font-size: 1.125rem; font-weight: 500; color: var(--ink); letter-spacing: 0.005em; }
+    .role-dates { font-size: 0.8125rem; color: var(--faint); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+    .role-company { font-size: 0.9375rem; color: var(--accent); font-weight: 400; margin-top: 0.25rem; letter-spacing: 0.02em; }
+    .role-desc { font-size: 0.9375rem; color: var(--muted); margin-top: 0.5rem; }
+    .projects { list-style: none; margin-top: 1.25rem; }
+    .projects li {
+      font-size: 0.875rem; color: var(--muted); line-height: 1.7;
+      padding: 0.625rem 0 0.625rem 1.25rem; border-top: 1px solid var(--line); position: relative;
+    }
+    .projects li::before { content: ""; position: absolute; left: 0; top: 1.15rem; width: 5px; height: 1px; background: var(--accent); }
+    .projects .proj-name { color: var(--ink); font-weight: 500; }
+
+    /* Stats */
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 2.5rem; }
+    .stat { background: var(--bg); padding: 1.75rem 1rem; text-align: center; }
+    .stat-num { display: block; font-size: 1.75rem; font-weight: 200; color: var(--ink); letter-spacing: -0.01em; }
+    .stat-label { display: block; font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--faint); margin-top: 0.5rem; }
+
+    /* Writing */
+    .writing { list-style: none; }
+    .writing li { border-top: 1px solid var(--line); }
+    .writing li:first-child { border-top: none; }
+    .writing a {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+      padding: 1.125rem 0; text-decoration: none; color: var(--ink);
+      font-size: 1rem; font-weight: 400; transition: color 0.25s ease, padding-left 0.25s ease;
+    }
+    .writing a .arrow { color: var(--faint); font-size: 0.875rem; transition: color 0.25s ease, transform 0.25s ease; }
+    .writing a:hover { color: var(--accent); padding-left: 0.5rem; }
+    .writing a:hover .arrow { color: var(--accent); transform: translateX(4px); }
+    .links-row { margin-top: 2rem; font-size: 0.875rem; color: var(--faint); letter-spacing: 0.02em; }
+    .links-row a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); transition: color 0.25s, border-color 0.25s; }
+    .links-row a:hover { color: var(--accent); border-color: var(--accent); }
+    .links-row .sep { margin: 0 0.75em; color: var(--faint); }
+
+    /* Contact */
+    .contact { text-align: center; padding: 4.5rem 0; }
+    .contact-line { font-size: 1.0625rem; color: var(--muted); margin-bottom: 2rem; }
+    .contact-links { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+    .contact-links a {
+      display: inline-block; padding: 0.875rem 2rem; text-decoration: none;
+      font-size: 0.8125rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 500;
+      color: var(--ink); border: 1px solid var(--line); transition: all 0.25s ease;
+    }
+    .contact-links a:hover { border-color: var(--accent); color: var(--accent); }
+    .contact-links a.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .contact-links a.primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .education { margin-top: 3rem; font-size: 0.8125rem; color: var(--faint); letter-spacing: 0.03em; }
+
+    /* Footer */
+    .page-foot { border-top: 1px solid var(--line); padding: 2.5rem 0 3.5rem; text-align: center; }
+    .page-foot p { font-size: 0.75rem; color: var(--faint); letter-spacing: 0.15em; text-transform: uppercase; }
+
+    /* Light theme */
+    [data-theme="light"] {
+      --bg: #f6f5f2;
+      --ink: #17171a;
+      --muted: #5c5a55;
+      --faint: #93908a;
+      --line: rgba(23, 23, 26, 0.12);
+      --accent: #b00018;
+    }
+    [data-theme="light"] .hero::before { background: radial-gradient(circle, rgba(176, 0, 24, 0.05) 0%, transparent 68%); }
+    [data-theme="light"] .contact-links a.primary { background: var(--ink); color: var(--bg); }
+
+    @media (max-width: 640px) {
+      .page { padding: 0 1.25rem; }
+      .hero { padding: 5rem 0 4rem; }
+      .cap-matrix { grid-template-columns: 1fr; gap: 0; }
+      .cap-cat { padding-top: 1rem; }
+      .role-head { flex-direction: column; gap: 0.25rem; }
+      .stats { grid-template-columns: 1fr; }
+      .writing a { flex-direction: column; gap: 0.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" id="theme-toggle" aria-label="Toggle light and dark theme" title="Toggle theme">
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+  </button>
+  <div class="page">
+    <header class="hero">
+      <h1 class="name">Spencer Kittleson</h1>
+      <p class="tagline">
+        <strong>Agentic Forward Deployed Engineer</strong>
+        <span class="sep">/</span>
+        Available for work
+      </p>
+    </header>
+
+    <section class="section">
+      <div class="section-label"><span class="num">01</span><span class="label">Value</span><span class="rule"></span></div>
+      <p class="lead">
+        Twenty years in the profession, the last eight modernizing an enterprise SaaS platform used by customers worldwide. I take systems that work and make them observable, secure, and faster to change.
+      </p>
+      <p class="value-head">What you get when you hire me</p>
+      <ul class="value-list">
+        <li><span class="value-name">Migrations that don't break things.</span> Led a multi-year Mono to .NET migration where every step was reversible.</li>
+        <li><span class="value-name">A platform you can actually see.</span> Instrumented 80% with OpenTelemetry. Half the mysterious slowness tickets died on contact with a real trace.</li>
+        <li><span class="value-name">Auth that holds up.</span> OAuth, OIDC, SAML, SCIM end to end. Okta provisioning and Salesforce integrations shipped to production.</li>
+        <li><span class="value-name">A team that moves like a bigger one.</span> Mentored 10-12 engineers. Agentic tooling in the SDLC with an agent that ships QA-verified draft PRs.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <div class="section-label"><span class="num">02</span><span class="label">Agentic SDLC</span><span class="rule"></span></div>
+      <p class="lead">
+        I build agentic workflows that ship production code. Not demos. Real tickets, real PRs, real defects fixed while I sleep.
+      </p>
+      <ul class="value-list">
+        <li><span class="value-name">Batch defect-fix agents.</span> Agents that take a batch of unrelated GitHub issues, work independently in isolated worktrees, root-cause each one, and ship QA-verified draft PRs. Five defects fixed in one overnight run.</li>
+        <li><span class="value-name">Copilot-finding triage.</span> Agents that automatically resolve Copilot review comments on open PRs. Triage, fix, push.</li>
+        <li><span class="value-name">Local model infrastructure.</span> Qwen3 configs tuned for 255k context, llama.cpp optimization for 8GB VRAM, Ollaya reranker integration. Running local models for real engineering work, not toys.</li>
+        <li><span class="value-name">OpenFang agent OS.</span> Built and deployed an agent OS on EC2 that handles production incidents, schedules health checks, and manages tool approvals. Staging-health agent, incident triage, Terraform-guided deploys.</li>
+        <li><span class="value-name">Production incident response.</span> Triangulate slowness across CA1prod, EU1prod, US Production. API Gateway logs, site-specific debugging, LibreTexts outage response.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <div class="section-label"><span class="num">03</span><span class="label">Capabilities</span><span class="rule"></span></div>
+      <div class="cap-matrix">
+        <div class="cap-row"><span class="cap-cat">Platform architecture</span><span class="cap-terms">AWS / Azure / serverless, engineered to be scalable, secure, and safe to deploy</span></div>
+        <div class="cap-row"><span class="cap-cat">Auth &amp; identity</span><span class="cap-terms">OAuth / OIDC / SAML / SCIM / token exchange</span></div>
+        <div class="cap-row"><span class="cap-cat">Observability</span><span class="cap-terms">OpenTelemetry / distributed tracing / Grafana</span></div>
+        <div class="cap-row"><span class="cap-cat">Agentic development</span><span class="cap-terms">Local LLMs (Qwen, llama.cpp) / batch defect-fix agents / Copilot-finding triage / OpenFang agent OS / QA-verified PRs / cost transparency</span></div>
+        <div class="cap-row"><span class="cap-cat">Leadership</span><span class="cap-terms">Mentoring 10-12 engineers / Architecture decision records / code review / onboarding</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-label"><span class="num">04</span><span class="label">Experience</span><span class="rule"></span></div>
+
+      <div class="timeline">
+
+      <div class="role">
+        <div class="role-head"><h3 class="role-title">Principal Software Architect</h3><span class="role-dates">2021 - present</span></div>
+        <div class="role-company">NiCE</div>
+        <p class="role-desc">Modernizing NICE Knowledge (formerly MindTouch)</p>
+        <ul class="projects">
+          <li><span class="proj-name">Okta Integration - On Demand Provisioning.</span> Extended an Okta SAML Integration to have SCIM v2 on demand provisioning with MindTouch/CxOne Experts core systems.</li>
+          <li><span class="proj-name">Instant Translation.</span> Enables customers to extend their global reach by delivering knowledge in a user's first language. With over 70 languages, Instant Translation makes knowledge available immediately, anywhere.</li>
+        </ul>
+      </div>
+
+      <div class="role">
+        <div class="role-head"><h3 class="role-title">Senior Full Stack Engineer</h3><span class="role-dates">2018 - 2021</span></div>
+        <div class="role-company">MindTouch</div>
+        <ul class="projects">
+          <li><span class="proj-name">MindTouch for Salesforce.</span> Integration that gives agents everything they need to optimize content from within the Service Cloud interface.</li>
+        </ul>
+      </div>
+
+      <div class="role">
+        <div class="role-head"><h3 class="role-title">Freelance software engineer</h3><span class="role-dates">2016 - present</span></div>
+        <div class="role-company">DoCodeThatMatters</div>
+        <ul class="projects">
+          <li><span class="proj-name">mqtt broker esp32.</span> Standalone MQTT 3.1.1 broker written from scratch in C for ESP32-S3, built for 10-year deployment with zero cloud dependency. ~2,800 lines against lwIP BSD sockets, 129 hardware-verified pytest assertions per release. Featured on Hacker News.</li>
+        </ul>
+      </div>
+
+      <div class="role">
+        <div class="role-head"><h3 class="role-title">Senior Software Engineer</h3><span class="role-dates">2016 - 2018</span></div>
+        <div class="role-company">TriPayments</div>
+        <ul class="projects">
+          <li><span class="proj-name">Transaction portal and AWS infrastructure.</span> Built and maintained a transaction portal and the AWS infrastructure behind it.</li>
+        </ul>
+      </div>
+
+      <div class="role">
+        <div class="role-head"><h3 class="role-title">IT Manager</h3><span class="role-dates">2006 - 2016</span></div>
+        <div class="role-company">Travel To Go</div>
+        <ul class="projects">
+          <li><span class="proj-name">Email Campaign System.</span> Website responsible for sending thousands of 'member only' white label travel promotions emails. Maintains email campaign standards to achieve a high deliver rate.</li>
+          <li><span class="proj-name">White Label Travel Membership Website.</span> Built a white label travel membership website as a concierge service for travel vacations. Primary focus is providing condominium inventory, exclusive packages, and important travel information to end members.</li>
+          <li><span class="proj-name">Billing System.</span> Software as a service solution to streamline billing while considerably reducing operating costs. Design email invoice notifications to send to clients with identity verification.</li>
+        </ul>
+      </div>
+
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span class="stat-num">1,650+</span><span class="stat-label">Commits</span></div>
+        <div class="stat"><span class="stat-num">672</span><span class="stat-label">Merged PRs</span></div>
+        <div class="stat"><span class="stat-num">1,701+</span><span class="stat-label">Code reviews</span></div>
+      </div>
+      <p class="role-desc" style="text-align:center; margin-top:1rem;">Across the MindTouch/NICE years, as of 2026</p>
+    </section>
+
+    <section class="section">
+      <div class="section-label"><span class="num">05</span><span class="label">Selected writing</span><span class="rule"></span></div>
+      <ul class="writing">
+        <li><a href="/home-automation-overnight-success/">Smart home devices should work without the internet<span class="arrow">&#8594;</span></a></li>
+        <li><a href="/oauth-token-exchange-sso-demo/">OAuth token exchange: the security tradeoff<span class="arrow">&#8594;</span></a></li>
+        <li><a href="/onboarding-devs/">Effective onboarding for new engineers<span class="arrow">&#8594;</span></a></li>
+        <li><a href="/running-local-llms-for-coding/">How I run local LLMs for coding<span class="arrow">&#8594;</span></a></li>
+      </ul>
+      <p class="links-row">
+        <a href="https://github.com/skittleson">GitHub</a><span class="sep">/</span><a href="https://docodethatmatters.com">docodethatmatters.com</a>
+      </p>
+    </section>
+
+    <section class="section contact">
+      <div class="section-label"><span class="num">06</span><span class="label">Contact</span><span class="rule"></span></div>
+      <p class="contact-line">Use the contact form or reach out on LinkedIn.</p>
+      <div class="contact-links">
+        <a class="primary" href="/about/">Contact form</a>
+        <a href="https://www.linkedin.com/in/skittleson/">LinkedIn</a>
+      </div>
+      <p class="education">Education: San Diego Miramar College, Computer Science</p>
+    </section>
+
+    <footer class="page-foot">
+      <p>Spencer Kittleson / Agentic Forward Deployed Engineer</p>
+    </footer>
+  </div>
+  <script is:inline>
+    (function () {
+      var root = document.documentElement;
+      var stored = null;
+      try { stored = localStorage.getItem('theme'); } catch (_) {}
+      if (stored === 'light' || stored === 'dark') root.dataset.theme = stored;
+      var btn = document.getElementById('theme-toggle');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var next = root.dataset.theme === 'light' ? 'dark' : 'light';
+          root.dataset.theme = next;
+          try { localStorage.setItem('theme', next); } catch (_) {}
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
