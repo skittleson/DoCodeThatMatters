@@ -21,10 +21,16 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         font-size: 2rem;
         display: inline-block;
       }
+      .name.decoding {
+        font-family: "SF Mono", "Inconsolata", "Roboto Mono", Menlo, Consolas, monospace;
+        font-size: 1.5em;
+        letter-spacing: 0.02em;
+      }
+      .name .pad { color: var(--color-accent); }
     </style>
 
     <h1 class="text-2xl font-bold mb-4">
-      Hi, I'm <strong>Spencer</strong> <span class="wave">👋</span>
+      Hi, I'm <strong class="name" data-decode="U3BlbmNlcg==">Spencer</strong> <span class="wave">👋</span>
     </h1>
 
     <p class="mb-4 text-(--color-text-muted) font-mono text-sm leading-relaxed">
@@ -40,33 +46,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       The name says it: do code that matters. Build something real, ship it, and make
       sure it helps someone.
     </p>
-
-    <h2 class="text-xl font-bold mb-4">Things i've built</h2>
-
-    <ul class="mb-6 space-y-3 text-(--color-text-muted) font-mono text-sm leading-relaxed">
-      <li>
-        <span class="text-(--color-text)">OAuth / SSO.</span>{' '}
-        Worked through token exchange and SSO flows end to end.{' '}
-        <a href="/oauth-token-exchange-sso-demo/" class="text-(--color-accent) hover:underline">Read the writeup</a>.
-      </li>
-      <li>
-        <span class="text-(--color-text)">Rust + mixed-OS tooling.</span>{' '}
-        Built a custom HTTP proxy in Rust to get corporate VPN working on Linux.{' '}
-        <a href="/building-custom-http-proxy-rust-mixed-os-workflows/" class="text-(--color-accent) hover:underline">Read the writeup</a>.
-      </li>
-      <li>
-        <span class="text-(--color-text)">Home automation.</span>{' '}
-        Sprinklers, sensors, and smart switches that run local first.{' '}
-        <a href="/automate-sprinkler-with-tasmota/" class="text-(--color-accent) hover:underline">The sprinkler build</a>
-        {' '}&{' '}
-        <a href="/neosiren-tasmota-local-first-cloud-assisted-iot/" class="text-(--color-accent) hover:underline">a local first multi sensor</a>.
-      </li>
-      <li>
-        <span class="text-(--color-text)">Hardware that ships.</span>{' '}
-        A 3D printed upgrade for an old printer.{' '}
-        <a href="/3dprinter-duplicator-i3-upgrade/" class="text-(--color-accent) hover:underline">Read the writeup</a>.
-      </li>
-    </ul>
 
     <h2 class="text-xl font-bold mb-4">How i got here</h2>
 
@@ -88,9 +67,40 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
     <section id="contact">
       <p class="mb-6 text-(--color-text) font-mono text-sm">
-        Interested in contract work? I take on projects in .NET, authentication, and systems that need to ship.
-        <a href="/hire/" class="text-(--color-accent) hover:underline">See the full details</a>.
+        Interested in contract work? I take on agentic automations, home automations, hardware building/software and slop fixing projects.<br>
+        All other serious work should look at my <a href="/hire/" class="text-(--color-accent) hover:underline">hire page</a>.
       </p>
+
+      <h2 class="text-xl font-bold mb-4">How working together works</h2>
+
+      <div class="mb-6 border border-white/10 rounded overflow-hidden">
+        <table class="w-full text-left font-mono text-sm text-(--color-text-muted)">
+          <thead>
+            <tr class="text-(--color-text) border-b border-white/10">
+              <th class="px-3 py-2 font-bold">Engagement</th>
+              <th class="px-3 py-2 font-bold">What you get</th>
+              <th class="px-3 py-2 font-bold">Indicative cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b border-white/10">
+              <td class="px-3 py-2">Hourly</td>
+              <td class="px-3 py-2">Debugging, code review, unblocking</td>
+              <td class="px-3 py-2">$$/hr</td>
+            </tr>
+            <tr class="border-b border-white/10">
+              <td class="px-3 py-2">Day rate</td>
+              <td class="px-3 py-2">Feature work, migrations, integrations</td>
+              <td class="px-3 py-2">$$$/day</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2">Fixed scope</td>
+              <td class="px-3 py-2">Defined deliverable, quoted up front</td>
+              <td class="px-3 py-2">Quote</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <hr class="my-8 border-white/10" />
@@ -154,4 +164,38 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   </main>
   <script src="/site.js" defer></script>
   <script src="/contact-relay.js" defer></script>
+  <script is:inline>
+    (function () {
+      var name = document.querySelector('.name');
+      var encoded = name && name.getAttribute('data-decode');
+      if (!encoded || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var final = name.textContent;
+      var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+      var frame = 0;
+      var total = 68;
+      name.classList.add('decoding');
+      function padOut(s) {
+        var idx = s.indexOf('=');
+        if (idx === -1) return s;
+        return s.slice(0, idx) + '<span class="pad">' + s.slice(idx) + '</span>';
+      }
+      function tick() {
+        var revealed = Math.floor((frame / total) * encoded.length);
+        var out = '';
+        for (var i = 0; i < encoded.length; i++) {
+          if (i < revealed || encoded[i] === '=') out += encoded[i];
+          else out += chars[Math.floor(Math.random() * chars.length)];
+        }
+        name.innerHTML = padOut(out);
+        frame++;
+        if (frame <= total) {
+          setTimeout(tick, 70);
+        } else {
+          name.classList.remove('decoding');
+          name.textContent = final;
+        }
+      }
+      tick();
+    })();
+  </script>
 </BaseLayout>
