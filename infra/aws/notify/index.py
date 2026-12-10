@@ -5,6 +5,7 @@ import boto3
 
 ses = boto3.client("ses")
 NOTIFY_EMAIL = os.environ["NOTIFY_EMAIL"]
+MAIL_FROM = os.environ["MAIL_FROM"]
 
 
 def handler(event, context):
@@ -28,7 +29,7 @@ def handler(event, context):
                 f"bucket: {bucket}\nkey: {key}"
             )
         ses.send_email(
-            Source=NOTIFY_EMAIL,
+            Source=MAIL_FROM,
             Destination={"ToAddresses": [NOTIFY_EMAIL]},
             Message={
                 "Subject": {"Data": subject},

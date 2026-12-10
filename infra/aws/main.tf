@@ -418,6 +418,7 @@ resource "aws_lambda_function" "notify" {
   environment {
     variables = {
       NOTIFY_EMAIL = var.personal_email
+      MAIL_FROM    = var.mail_from
     }
   }
 }
