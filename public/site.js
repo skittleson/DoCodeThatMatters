@@ -19,7 +19,7 @@ async function fetchContactRelay(form) {
       email,
       message,
     };
-    const response = await fetchContactRelayCore(request);
+    const response = await postToForms("contact", request);
     if (response.success) {
       formElement.hidden = true;
       thankYouElement?.classList.remove("hidden");

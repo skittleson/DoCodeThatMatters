@@ -10,8 +10,8 @@
     style="color: var(--color-text-muted);"
   >
     <form
-      action="https://dctmlab.taila665d5.ts.net/newsletter"
-      method="post"
+      id="newsletterForm"
+      onsubmit="event.preventDefault(); subscribeNewsletter(this);"
       class="mx-auto mb-6 flex max-w-sm items-center gap-2"
     >
       <input
@@ -30,6 +30,36 @@
                border:none; border-radius:8px; background:var(--color-accent); color:#0d1117; cursor:pointer;"
       >Subscribe</button>
     </form>
+    <p id="newsletterError" class="hidden mb-4" role="alert" style="font-size:12px; color:#f87171;">
+      Something went wrong subscribing. Please try again.
+    </p>
+    <script is:inline>
+      async function subscribeNewsletter(form) {
+        const btn = form.querySelector("button");
+        const err = document.getElementById("newsletterError");
+        btn.disabled = true;
+        err?.classList.add("hidden");
+        try {
+          const email = form.querySelector('input[name="email"]').value;
+          const base =
+            "https://syaei69rhl.execute-api.us-east-1.amazonaws.com/prod";
+          const key = `${new Date().toISOString().slice(0, 10)}-${crypto.randomUUID()}.json`;
+          const res = await fetch(`${base}/subscribe?objectKey=${encodeURIComponent(key)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email }),
+          });
+          if (res.status === 200) {
+            window.location.href = "/subscribed/";
+          } else {
+            throw new Error("bad status");
+          }
+        } catch (e) {
+          btn.disabled = false;
+          err?.classList.remove("hidden");
+        }
+      }
+    </script>
     <p class="mb-4" style="font-size:12px;">New posts by email. No spam, unsubscribe any time.</p>
     <div class="flex items-center justify-center gap-4">
       <a
