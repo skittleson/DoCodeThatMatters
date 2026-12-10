@@ -12,3 +12,8 @@ variable "cors_origin" {
   type    = string
   default = "https://docodethatmatters.com"
 }
+
+variable "personal_email" {
+  type      = string
+  sensitive = true
+}

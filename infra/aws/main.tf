@@ -351,3 +351,109 @@ resource "aws_api_gateway_method_settings" "all" {
     throttling_rate_limit  = 5
   }
 }
+
+# ---------- email notifications on new submissions ----------
+data "archive_file" "notify" {
+  type        = "zip"
+  source_file = "${path.module}/notify/index.py"
+  output_path = "${path.module}/.build/notify.zip"
+}
+
+resource "aws_sesv2_email_identity" "notify" {
+  email_identity       = var.personal_email
+  configuration_set_name = aws_sesv2_configuration_set.notify.configuration_set_name
+}
+
+resource "aws_sesv2_configuration_set" "notify" {
+  configuration_set_name = "dctm-forms-notify"
+}
+
+data "aws_iam_policy_document" "lambda_assume" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["lambda.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "notify" {
+  name               = "dctm-forms-notify"
+  assume_role_policy = data.aws_iam_policy_document.lambda_assume.json
+}
+
+data "aws_iam_policy_document" "notify" {
+  statement {
+    actions   = ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"]
+    resources = ["arn:aws:logs:*:*:*"]
+  }
+  statement {
+    actions   = ["s3:GetObject"]
+    resources = [
+      "${aws_s3_bucket.messages.arn}/*",
+      "${aws_s3_bucket.subscribers.arn}/*",
+    ]
+  }
+  statement {
+    actions   = ["ses:SendEmail", "ses:SendRawEmail"]
+    resources = ["*"]
+  }
+}
+
+resource "aws_iam_role_policy" "notify" {
+  name   = "notify"
+  role   = aws_iam_role.notify.id
+  policy = data.aws_iam_policy_document.notify.json
+}
+
+resource "aws_lambda_function" "notify" {
+  function_name = "dctm-forms-notify"
+  role          = aws_iam_role.notify.arn
+  runtime       = "python3.12"
+  handler       = "index.handler"
+  filename      = data.archive_file.notify.output_path
+  source_code_hash = data.archive_file.notify.output_base64sha256
+  timeout       = 15
+  environment {
+    variables = {
+      NOTIFY_EMAIL = var.personal_email
+    }
+  }
+}
+
+resource "aws_lambda_permission" "notify_messages" {
+  statement_id  = "s3-messages"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.notify.function_name
+  principal     = "s3.amazonaws.com"
+  source_arn    = aws_s3_bucket.messages.arn
+}
+
+resource "aws_lambda_permission" "notify_subscribers" {
+  statement_id  = "s3-subscribers"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.notify.function_name
+  principal     = "s3.amazonaws.com"
+  source_arn    = aws_s3_bucket.subscribers.arn
+}
+
+resource "aws_s3_bucket_notification" "messages" {
+  bucket = aws_s3_bucket.messages.id
+  lambda_function {
+    lambda_function_arn = aws_lambda_function.notify.arn
+    events              = ["s3:ObjectCreated:*"]
+    filter_prefix       = "messages/"
+  }
+  depends_on = [aws_lambda_permission.notify_messages]
+}
+
+resource "aws_s3_bucket_notification" "subscribers" {
+  bucket = aws_s3_bucket.subscribers.id
+  lambda_function {
+    lambda_function_arn = aws_lambda_function.notify.arn
+    events              = ["s3:ObjectCreated:*"]
+    filter_prefix       = "subscribers/"
+  }
+  depends_on = [aws_lambda_permission.notify_subscribers]
+}
