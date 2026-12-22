@@ -369,7 +369,7 @@ export const prerender = true;
 
   <script>
     import { getToken } from '/src/lib/tokenStore.ts';
-    import { getBlogPosts, createOrUpdatePost } from '/src/lib/githubClient.ts';
+    import { getBlogPosts, createOrUpdatePost, getPostContent } from '/src/lib/githubClient.ts';
     import { assemblePost } from '/src/lib/assembler.ts';
     import { saveDraft, loadDraft, clearDraft, formatRelativeTime } from '/src/lib/editHelpers.ts';
     import EasyMDE from 'easymde';
@@ -394,6 +394,7 @@ export const prerender = true;
     // bundles its own markdown rendering, so no separate preview pane needed.
     const easyMDE = new EasyMDE({
       element: bodyTextarea,
+      inputStyle: 'contenteditable',
       spellChecker: false,
       autoDownloadFontAwesome: true,
       placeholder: '# Your post content here',
@@ -560,10 +561,14 @@ export const prerender = true;
     // with the server version. (Keywords are intentionally left alone — they
     // are a multi-line YAML array the simple line parser can't restore.)
     async function prefillFromServer(token) {
-      const posts = await getBlogPosts(token);
-      const post = posts.find(p => p.name === `${editSlug}.md`);
-      if (!post) return;
-      const raw = await fetch(post.download_url).then(r => r.text());
+      let raw: string;
+      try {
+        raw = await getPostContent(token, editSlug);
+      } catch (err) {
+        // 404 means the post does not exist yet (new post) — nothing to prefill.
+        if (/404/.test(String(err && (err as Error).message))) return;
+        throw err;
+      }
       const match = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
       if (!match) return;
       const yamlText = match[1];
@@ -581,6 +586,15 @@ export const prerender = true;
             (input as HTMLInputElement).value = value;
           }
         }
+      }
+      const kwMatch = yamlText.match(/^keywords:[ \t]*\n((?:[ \t]+- .*\n?)+)/m);
+      if (kwMatch) {
+        const kws = kwMatch[1]
+          .split('\n')
+          .map(l => l.replace(/^[ \t]+-[ \t]+/, '').replace(/^["']|["']$/g, '').trim())
+          .filter(Boolean);
+        const kwInput = document.getElementById('keywords');
+        if (kwInput && kws.length) (kwInput as HTMLInputElement).value = kws.join(', ');
       }
     }
 
@@ -624,7 +638,7 @@ export const prerender = true;
       }
 
       const title = titleInput.value.trim();
-      const slug = title
+      const slug = editSlug || title
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/-+$/, '')

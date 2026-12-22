@@ -111,3 +111,16 @@ export async function createOrUpdatePost(
     throw new Error(`GitHub API error ${res.status}: ${err}`);
   }
 }
+
+export async function getPostContent(token: string, slug: string): Promise<string> {
+  const res = await fetch(`${API_BASE}/repos/${OWNER}/${REPO}/contents/src/content/blog/${slug}.md`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(`GitHub API error ${res.status}: ${err}`);
+  }
+  const json = await res.json();
+  const bytes = Uint8Array.from(atob((json.content as string).replace(/\n/g, '')), c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
