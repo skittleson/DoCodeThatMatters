@@ -24,6 +24,15 @@
                border:1px solid var(--color-border); border-radius:8px; background:var(--color-surface);
                color:var(--color-text);"
       >
+      <input
+        type="text"
+        name="company"
+        tabindex="-1"
+        autocomplete="off"
+        aria-hidden="true"
+        value=""
+        style="position:absolute; left:-9999px; top:-9999px; width:1px; height:1px; opacity:0;"
+      >
       <button
         type="submit"
         style="padding:8px 14px; font-size:13px; font-family:inherit; font-weight:700; white-space:nowrap;
@@ -33,32 +42,83 @@
     <p id="newsletterError" class="hidden mb-4" role="alert" style="font-size:12px; color:#f87171;">
       Something went wrong subscribing. Please try again.
     </p>
+    <dialog
+      id="newsletterConfirm"
+      style="border:1px solid var(--color-border); border-radius:8px; background:var(--color-surface);
+             color:var(--color-text); font-family:inherit; font-size:13px; padding:16px; max-width:320px; margin:auto;"
+    >
+      <p style="margin:0 0 8px; font-weight:700;">Subscribe to new posts by email?</p>
+      <p id="newsletterConfirmEmail" style="margin:0 0 12px; font-size:12px; word-break:break-all;"></p>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button
+          type="button"
+          id="newsletterConfirmYes"
+          style="padding:8px 14px; font-size:13px; font-family:inherit; font-weight:700; white-space:nowrap;
+                 border:none; border-radius:8px; background:var(--color-accent); color:#0d1117; cursor:pointer;"
+        >Subscribe</button>
+        <button
+          type="button"
+          id="newsletterConfirmNo"
+          style="padding:8px 14px; font-size:13px; font-family:inherit; white-space:nowrap;
+                 border:1px solid var(--color-border); border-radius:8px; background:transparent;
+                 color:var(--color-text); cursor:pointer;"
+        >Cancel</button>
+      </div>
+    </dialog>
     <script is:inline>
-      async function subscribeNewsletter(form) {
-        const btn = form.querySelector("button");
+      (function () {
+        const dialog = document.getElementById("newsletterConfirm");
+        const dialogEmail = document.getElementById("newsletterConfirmEmail");
+        const yesBtn = document.getElementById("newsletterConfirmYes");
+        const noBtn = document.getElementById("newsletterConfirmNo");
         const err = document.getElementById("newsletterError");
-        btn.disabled = true;
-        err?.classList.add("hidden");
-        try {
-          const email = form.querySelector('input[name="email"]').value;
-          const base =
-            "https://syaei69rhl.execute-api.us-east-1.amazonaws.com/prod";
-          const key = `${new Date().toISOString().slice(0, 10)}-${crypto.randomUUID()}.json`;
-          const res = await fetch(`${base}/subscribe?objectKey=${encodeURIComponent(key)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email }),
-          });
-          if (res.status === 200) {
-            window.location.href = "/subscribed/";
-          } else {
+        let inFlight = false;
+
+        async function submitEmail(email) {
+          if (inFlight) return;
+          inFlight = true;
+          yesBtn.disabled = true;
+          noBtn.disabled = true;
+          err?.classList.add("hidden");
+          try {
+            const base =
+              "https://syaei69rhl.execute-api.us-east-1.amazonaws.com/prod";
+            const key = `${new Date().toISOString().slice(0, 10)}-${crypto.randomUUID()}.json`;
+            const res = await fetch(`${base}/subscribe?objectKey=${encodeURIComponent(key)}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email }),
+            });
+            if (res.status === 200) {
+              window.location.href = "/subscribed/";
+              return;
+            }
             throw new Error("bad status");
+          } catch (e) {
+            inFlight = false;
+            yesBtn.disabled = false;
+            noBtn.disabled = false;
+            dialog.close();
+            err?.classList.remove("hidden");
           }
-        } catch (e) {
-          btn.disabled = false;
-          err?.classList.remove("hidden");
         }
-      }
+
+        window.subscribeNewsletter = function (f) {
+          const honeypot = f.querySelector('input[name="company"]');
+          if (honeypot && honeypot.value) return;
+          if (inFlight || dialog.open) return;
+          const email = f.querySelector('input[name="email"]').value;
+          dialogEmail.textContent = email;
+          dialog.showModal();
+        };
+
+        yesBtn.addEventListener("click", function () {
+          submitEmail(dialogEmail.textContent);
+        });
+        noBtn.addEventListener("click", function () {
+          dialog.close();
+        });
+      })();
     </script>
     <p class="mb-4" style="font-size:12px;">New posts by email. No spam, unsubscribe any time.</p>
     <div class="flex items-center justify-center gap-4">
