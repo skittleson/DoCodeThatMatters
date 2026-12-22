@@ -1,6 +1,9 @@
 output "api_base_url" {
   value = "${aws_api_gateway_stage.prod.invoke_url}"
 }
+output "contact_invoke_url" {
+  value = "${aws_api_gateway_stage.prod.invoke_url}/contact"
+}
 output "subscribe_invoke_url" {
   value = "${aws_api_gateway_stage.prod.invoke_url}/subscribe"
 }

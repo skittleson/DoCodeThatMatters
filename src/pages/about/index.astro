@@ -136,6 +136,15 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           class="w-full bg-(--color-bg) border border-white/20 rounded px-3 py-2 text-sm font-mono text-(--color-text) placeholder-(--color-text-muted) focus:outline-none focus:border-(--color-accent) resize-y"
         ></textarea>
       </div>
+      <input
+        type="text"
+        name="company"
+        tabindex="-1"
+        autocomplete="off"
+        aria-hidden="true"
+        value=""
+        style="position:absolute; left:-9999px; top:-9999px; width:1px; height:1px; opacity:0;"
+      />
       <div>
         <input
           id="submitFormControlInput"
@@ -161,6 +170,30 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         Please try again.
       </p>
     </div>
+    <dialog
+      id="contactConfirm"
+      style="border:1px solid var(--color-border); border-radius:8px; background:var(--color-surface);
+             color:var(--color-text); font-family:inherit; font-size:13px; padding:16px; max-width:360px; margin:auto;"
+    >
+      <p style="margin:0 0 8px; font-weight:700;">Send this message?</p>
+      <p id="contactConfirmEmail" style="margin:0 0 6px; font-size:12px; word-break:break-all;"></p>
+      <p id="contactConfirmPreview" style="margin:0 0 12px; font-size:12px; white-space:pre-wrap; max-height:120px; overflow:auto; word-break:break-word; color:var(--color-text-muted);"></p>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button
+          type="button"
+          id="contactConfirmYes"
+          style="padding:8px 14px; font-size:13px; font-family:inherit; font-weight:700; white-space:nowrap;
+                 border:none; border-radius:8px; background:var(--color-accent); color:#0d1117; cursor:pointer;"
+        >Send</button>
+        <button
+          type="button"
+          id="contactConfirmNo"
+          style="padding:8px 14px; font-size:13px; font-family:inherit; white-space:nowrap;
+                 border:1px solid var(--color-border); border-radius:8px; background:transparent;
+                 color:var(--color-text); cursor:pointer;"
+        >Cancel</button>
+      </div>
+    </dialog>
   </main>
   <script src="/site.js" defer></script>
   <script src="/contact-relay.js" defer></script>

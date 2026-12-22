@@ -2,6 +2,7 @@ locals {
   # Object keys are flat: "<prefix>/<yyyy-MM-dd>-<uuid>.json" (prefix baked
   # into the S3 integration URI, leaf filename comes from a validated
   # querystring param). Flat (no nested slashes) avoids API GW %2F encoding.
+  contact_prefix    = "messages"
   subscribe_prefix  = "subscribers"
   # objectKey must be exactly yyyy-MM-dd-<uuid>.json to block traversal.
   object_key_regex  = "^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9a-fA-F-]{36}\\.json$"
@@ -96,7 +97,7 @@ data "aws_iam_policy_document" "put_only" {
   statement {
     actions   = ["s3:PutObject"]
     resources = [
-      "${aws_s3_bucket.messages.arn}/messages/*",
+      "${aws_s3_bucket.messages.arn}/${local.contact_prefix}/*",
       "${aws_s3_bucket.subscribers.arn}/${local.subscribe_prefix}/*",
     ]
   }
@@ -110,9 +111,20 @@ resource "aws_iam_role_policy" "put_only" {
 # ---------- REST API ----------
 resource "aws_api_gateway_rest_api" "forms" {
   name        = "${var.name_prefix}-api"
-  description = "Newsletter form ingestion to S3"
+  description = "Contact + newsletter form ingestion to S3"
 }
 
+# CORS preflight response model shared by OPTIONS + POST success
+resource "aws_api_gateway_method_response" "contact_post_200" {
+  rest_api_id = aws_api_gateway_rest_api.forms.id
+  resource_id = aws_api_gateway_resource.contact.id
+  http_method = "POST"
+  status_code = "200"
+  response_parameters = {
+    "method.response.header.Access-Control-Allow-Origin" = true
+  }
+  depends_on = [aws_api_gateway_method.contact_post]
+}
 resource "aws_api_gateway_method_response" "subscribe_post_200" {
   rest_api_id = aws_api_gateway_rest_api.forms.id
   resource_id = aws_api_gateway_resource.subscribe.id
@@ -124,11 +136,59 @@ resource "aws_api_gateway_method_response" "subscribe_post_200" {
   depends_on = [aws_api_gateway_method.subscribe_post]
 }
 
-# resource /subscribe
+# resources /contact and /subscribe
+resource "aws_api_gateway_resource" "contact" {
+  rest_api_id = aws_api_gateway_rest_api.forms.id
+  parent_id   = aws_api_gateway_rest_api.forms.root_resource_id
+  path_part   = "contact"
+}
 resource "aws_api_gateway_resource" "subscribe" {
   rest_api_id = aws_api_gateway_rest_api.forms.id
   parent_id   = aws_api_gateway_rest_api.forms.root_resource_id
   path_part   = "subscribe"
+}
+
+# ---- /contact POST ----
+resource "aws_api_gateway_method" "contact_post" {
+  rest_api_id   = aws_api_gateway_rest_api.forms.id
+  resource_id   = aws_api_gateway_resource.contact.id
+  http_method   = "POST"
+  authorization = "NONE"
+  request_parameters = {
+    "method.request.querystring.objectKey" = true
+  }
+  request_validator_id = aws_api_gateway_request_validator.contact.id
+}
+
+resource "aws_api_gateway_request_validator" "contact" {
+  name                        = "contact-objectkey"
+  rest_api_id                 = aws_api_gateway_rest_api.forms.id
+  validate_request_parameters = true
+}
+
+resource "aws_api_gateway_integration" "contact_post" {
+  rest_api_id             = aws_api_gateway_rest_api.forms.id
+  resource_id             = aws_api_gateway_resource.contact.id
+  http_method             = aws_api_gateway_method.contact_post.http_method
+  type                    = "AWS"
+  integration_http_method = "PUT"
+  uri = "arn:aws:apigateway:${var.region}:s3:path/${aws_s3_bucket.messages.bucket}/${local.contact_prefix}/{objectKey}"
+  credentials             = aws_iam_role.apigw_s3.arn
+  passthrough_behavior    = "WHEN_NO_MATCH"
+  request_parameters = {
+    "integration.request.path.objectKey"   = "method.request.querystring.objectKey"
+    "integration.request.header.Content-Type" = "'application/json'"
+  }
+}
+resource "aws_api_gateway_integration_response" "contact_post" {
+  rest_api_id = aws_api_gateway_rest_api.forms.id
+  resource_id = aws_api_gateway_resource.contact.id
+  http_method = aws_api_gateway_method.contact_post.http_method
+  status_code = aws_api_gateway_method_response.contact_post_200.status_code
+  response_parameters = {
+    "method.response.header.Access-Control-Allow-Origin" = "'${var.cors_origin}'"
+  }
+  depends_on = [aws_api_gateway_integration.contact_post]
 }
 
 # ---- /subscribe POST ----
@@ -173,6 +233,45 @@ resource "aws_api_gateway_integration_response" "subscribe_post" {
 }
 
 # ---- OPTIONS (CORS preflight) MOCK on both resources ----
+resource "aws_api_gateway_method" "contact_options" {
+  rest_api_id   = aws_api_gateway_rest_api.forms.id
+  resource_id   = aws_api_gateway_resource.contact.id
+  http_method   = "OPTIONS"
+  authorization = "NONE"
+}
+resource "aws_api_gateway_integration" "contact_options" {
+  rest_api_id = aws_api_gateway_rest_api.forms.id
+  resource_id = aws_api_gateway_resource.contact.id
+  http_method = aws_api_gateway_method.contact_options.http_method
+  type        = "MOCK"
+  request_templates = {
+    "application/json" = "{\"statusCode\": 200}"
+  }
+}
+resource "aws_api_gateway_method_response" "contact_options_200" {
+  rest_api_id = aws_api_gateway_rest_api.forms.id
+  resource_id = aws_api_gateway_resource.contact.id
+  http_method = "OPTIONS"
+  status_code = "200"
+  response_parameters = {
+    "method.response.header.Access-Control-Allow-Origin"  = true
+    "method.response.header.Access-Control-Allow-Methods" = true
+    "method.response.header.Access-Control-Allow-Headers" = true
+  }
+  depends_on = [aws_api_gateway_method.contact_options]
+}
+resource "aws_api_gateway_integration_response" "contact_options" {
+  rest_api_id = aws_api_gateway_rest_api.forms.id
+  resource_id = aws_api_gateway_resource.contact.id
+  http_method = aws_api_gateway_method.contact_options.http_method
+  status_code = "200"
+  response_parameters = {
+    "method.response.header.Access-Control-Allow-Origin"  = "'${var.cors_origin}'"
+    "method.response.header.Access-Control-Allow-Methods" = "'POST,OPTIONS'"
+    "method.response.header.Access-Control-Allow-Headers" = "'Content-Type'"
+  }
+  depends_on = [aws_api_gateway_integration.contact_options]
+}
 
 resource "aws_api_gateway_method" "subscribe_options" {
   rest_api_id   = aws_api_gateway_rest_api.forms.id
@@ -220,7 +319,9 @@ resource "aws_api_gateway_deployment" "forms" {
   triggers = {
     redeploy = md5(join(",", [
       var.cors_origin,
+      tostring(aws_api_gateway_integration.contact_post.id),
       tostring(aws_api_gateway_integration.subscribe_post.id),
+      tostring(aws_api_gateway_integration.contact_options.id),
       tostring(aws_api_gateway_integration.subscribe_options.id),
     ]))
   }
@@ -228,7 +329,9 @@ resource "aws_api_gateway_deployment" "forms" {
     create_before_destroy = true
   }
   depends_on = [
+    aws_api_gateway_integration_response.contact_post,
     aws_api_gateway_integration_response.subscribe_post,
+    aws_api_gateway_integration_response.contact_options,
     aws_api_gateway_integration_response.subscribe_options,
   ]
 }
