@@ -7,36 +7,38 @@ export const prerender = true;
   <meta charset="utf-8" />
   <title>Blog Admin</title>
   <style>
+    :root { color-scheme: dark; }
     body {
-      font-family: monospace;
-      background: #1a1a2e;
-      color: #e0e0e0;
+      font-family: "Inconsolata", ui-monospace, monospace;
+      background: #0d1117;
+      color: #c9d1d9;
       max-width: 600px;
       margin: 4rem auto;
       padding: 0 1rem;
     }
-    h1 { color: #9da2ff; }
+    h1 { color: #39c5cf; font-weight: 400; letter-spacing: 0.02em; }
     input[type="text"], input[type="password"] {
       width: 100%;
       padding: 0.5rem;
       margin: 0.5rem 0;
-      background: #16213e;
-      color: #e0e0e0;
-      border: 1px solid #444;
+      background: #161b22;
+      color: #c9d1d9;
+      border: 1px solid rgba(230, 237, 243, 0.13);
       border-radius: 4px;
-      font-family: monospace;
+      font-family: inherit;
     }
+    input:focus { outline: none; border-color: #39c5cf; }
     button {
       padding: 0.5rem 1rem;
-      background: #9da2ff;
-      color: #1a1a2e;
-      border: none;
+      background: transparent;
+      color: #39c5cf;
+      border: 1px solid #39c5cf;
       border-radius: 4px;
       cursor: pointer;
-      font-family: monospace;
-      font-weight: bold;
+      font-family: inherit;
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
-    button:hover { background: #7b82ff; }
+    button:hover { background: #39c5cf; color: #0d1117; }
     .error { color: #ff6b6b; margin-top: 0.5rem; }
   </style>
 </head>
@@ -45,7 +47,7 @@ export const prerender = true;
 
   <div id="auth-screen">
     <p>Enter your GitHub Personal Access Token to access the admin.</p>
-    <p class="text-xs" style="color:#a0aec0">Requires <code>repo</code> scope.</p>
+    <p class="text-xs" style="color:#8b949e">Requires <code>repo</code> scope.</p>
     <input type="password" id="token-input" placeholder="ghp_xxxxxxxxxxxx" />
     <br />
     <button id="test-btn">Test & Save</button>
@@ -93,7 +95,7 @@ export const prerender = true;
       const token = getToken();
       if (!token) return;
       const app = document.getElementById('app');
-      app.innerHTML = '<p style="color:#a0aec0">Loading posts...</p>';
+      app.innerHTML = '<p style="color:#8b949e">Loading posts...</p>';
 
       try {
         const posts = await getBlogPosts(token);
@@ -102,7 +104,7 @@ export const prerender = true;
           <h2>Posts (${posts.length})</h2>
           <div style="display:flex;gap:0.5rem;margin-bottom:0.5rem">
             <button id="add-new-btn">+ Add New Post</button>
-            <button id="logout-btn" style="background:#ff6b6b;color:#fff">Logout</button>
+            <button id="logout-btn" style="border-color:#ff6b6b;color:#ff6b6b">Logout</button>
           </div>
           <div id="post-list"></div>
         `;
@@ -111,10 +113,10 @@ export const prerender = true;
         posts.forEach(post => {
           const slug = post.name.replace(/\.md$/, '');
           const card = document.createElement('div');
-          card.style.cssText = 'padding:1rem;margin:0.5rem 0;background:#16213e;border-radius:4px;';
+          card.style.cssText = 'padding:0.75rem 1rem;margin:0.5rem 0;border:1px solid rgba(230,237,243,0.13);border-radius:4px;';
           card.innerHTML = `
             <div style="font-weight:bold">${slug}</div>
-            <a href="/edit/?slug=${slug}" style="color:#9da2ff">Edit</a>
+            <a href="/edit/?slug=${slug}" style="color:#39c5cf">Edit</a>
           `;
           listEl.appendChild(card);
         });

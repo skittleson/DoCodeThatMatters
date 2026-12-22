@@ -61,3 +61,35 @@ the render script in git history / this doc's companion; deterministic.
   Books' serif defaults.
 - Teal-on-dark cover — stands out in a cream library; prints poorly in
   grayscale (acceptable: this is a free ebook).
+
+## Admin / editor surface
+
+The two private, noindex admin pages (`/admin/` list + auth, `/edit/` markdown
+editor) use the same field-journal identity as the published site, so opening
+the editor feels like stepping inside the journal — not a generic admin panel.
+The editor's job is to disappear behind the writing.
+
+- **One system, no second theme.** Same tokens as the public site: bg `#0d1117`,
+  surface `#161b22`, text `#c9d1d9`, muted `#8b949e`, teal accent `#39c5cf`,
+  hairline border `rgba(230,237,243,0.13)`, Inconsolata throughout. No
+  throwaway admin palette.
+- **Zen editing.** The CodeMirror surface is dark and full-bleed; markdown
+  formatting characters recede to muted grey so the prose leads. The toolbar sits
+  at 45% opacity until you hover or focus the editor, then comes to full —
+  quiet until you reach for it.
+- **Buttons are ghost/outlined**, teal text + teal hairline, filling to solid
+  teal on hover. Destructive (Logout, Cancel, Discard draft) steps down to muted
+  or red, never competing with the primary Save.
+- **Dark-only.** The editor is a working tool, not a reading surface — it does
+  not follow the public site's light/dark toggle; `color-scheme: dark` always.
+
+Implementation gotchas (both cost a real cycle to find, keep them here):
+- Astro **scopes** a page's `<style>` by rewriting selectors with a
+  `[data-astro-cid-*]` attribute. EasyMDE builds its CodeMirror DOM at runtime
+  in client JS, so those nodes never carry the attribute and scoped editor rules
+  silently never match. The edit page's style block must be `<style is:global>`.
+- EasyMDE's bundled `easymde.min.css` has equal-specificity rules loaded after
+  the page style. The editing surface, selection, and preview panes need
+  `!important` to win the cascade tie.
+- Verify with pixels, not grep: the page chrome themed fine while the editing
+  surface stayed white — a grep for the palette passed a broken render twice.
