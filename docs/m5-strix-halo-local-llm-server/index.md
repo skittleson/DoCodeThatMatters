@@ -88,12 +88,22 @@ The decisions in it:
 - **Server default effort `medium`, but OpenCode requests `low`.** At medium, long turns were 97-99% hidden reasoning, 4-9K tokens, up to 5-6 minutes before an answer appeared. Research on this model family says `low` is about equal to medium on quality while xhigh triples tokens for small gains. `low` it is.
 - **Served model name is constant** (`Qwen3.8-Flash-Next`) regardless of which weights are loaded, so clients never change when I swap quant or engine.
 
-A small `llm-switch` script (status with no arg) keeps one server on port 8080: `flash` for Gufo (the boot default), `flash-llama` for the tuned ROCm llama.cpp, `flash-vulkan`, `pi` for the dense 27B, `off`. Server load takes ~75 s.
+A small `llm-switch` script (status with no arg) keeps one server on port 8080: `qwen4` for Gufo Qwen4, `flash` for Gufo Flash-Next (the boot default), `flash-llama` for the tuned ROCm llama.cpp, `flash-vulkan`, `pi` for the dense 27B, `off`. Server load takes ~75 s. Don't switch by `docker stop`: the systemd unit restarts the container it owns, which bit me once before I wrote the script's name into my own notes.
 
 Clients reach it through [OmniRoute](https://github.com/diegosouzapw/OmniRoute) as `m5/Qwen3.8-Flash-Next`, then OpenCode, same pattern as the last post. Two extras worth copying:
 
 - A **slim agent** (`m5.md`, mode primary) with no skills, MCP, browser or subagents. First prompt drops from 38.3K to 8.3K tokens.
 - **Maintenance traffic off the box.** Title, summary and compaction requests go to an OmniRoute combo pointing at a 27B on the gaming PC, so a background ping never evicts the M5's prompt cache. On the one-request-per-session local servers, background noise is expensive.
+
+## The Qwen4 interlude
+
+Three weeks after the numbers above, Qwen released Qwen4-35B-A3B. It's a 35B MoE with ~3.8B active parameters plus a 20.5B n-gram "engram" table, Apache-2.0. Gufo 0.40 added support for it, so I tried it, and it was a genuinely close call. Qwen's own benchmark card puts the two about even overall. Qwen4 is better at repo-level SWE and automation, Flash-Next clearly better at hard one-shot coding (27.1 vs 16.1 on FrontierCode) and terminal tasks. Qwen4 needs about 40% of the memory, runs faster, and has 1M native context.
+
+So I switched. The ~50 GB download took about six minutes. Two things about the weights. The main file ships split in two, and the second shard is the engram table. Unsloth's default IQ4_NL table measurably hurts the model, so I swapped in the Q8_0 one (RMSE against BF16: 0.005 instead of 0.076) and renamed it into the split-2 slot with a helper script, because Gufo has no `--ple` flag like llama.cpp. Gufo also refuses the F16 vision projector and only takes BF16.
+
+The setup was better than Flash-Next's: 2 sessions × 500K context with a 16 GiB RAM prompt cache, loading in ~27 s instead of ~75. Cache sizing wants ~25 KB per token of context, so 500K needs at least 12.8 GB. The old 10 GB only covers 420K. A 430K-token needle test read at 2,069 t/s and found the hidden string, though the first answer came back garbled ("MAGENT A-7741-HALO") and self-corrected. Recall gets slightly shaky near the limit. Parallel throughput scaled too. With 4 sessions decoding at once Gufo gave ~36 t/s each, ~144 combined, against ~100 for a single session.
+
+I ran it as my default model for three days, then went back on 2026-12-07. The reason is arithmetic, not quality. I wanted ThinkingCap Flash-Next and a couple of Qwen4 sessions side by side on one box. Flash-Next loads ~113 GB, Qwen4 takes 52–85 GB, and the usable pool is 124 GB. I considered ThinkingCap-Qwen3.8-27B (~20 GB, would fit next to Qwen4) but dropped it: weakest of the three, DeepSWE 42 against Qwen4's 62. Flash-Next alone won, and hard one-shot coding is exactly where its edge is. `llm-switch qwen4` is one command away whenever the real A/B says otherwise.
 
 ## What a day looks like
 
@@ -110,9 +120,11 @@ The four errors worth mentioning: 18 × `503 Loading model` (all during one plan
 - **`pkill -f` inside `ssh '...'` matches its own command line** and kills your SSH session. Use `pkill -f "llama[-]server"` bracket tricks or pid files. I learned this on the 3090 and re-learned it here.
 - **dropbear (DietPi's SSH) has no SFTP.** `ssh root@host 'cat > /path' < localfile` instead of scp.
 - **Port 8080 has no API key, on purpose.** The box is wired-only on a trusted LAN. If yours isn't, put something in front of it.
+- **OpenCode's background server caches config.** After editing `opencode.json` or agent files, requests keep using the old config until that server restarts. And when a model entry goes missing, OpenCode silently falls back to another model: during one config edit the `m5` agent quietly answered from a cloud model with no error at all.
+- **Qwen4 can return empty `content` at effort `low`** if every token goes into reasoning. One request did, the identical retry was fine. Watch for it.
 
 ## Where this leaves me
 
-The open list is short: renew the cloud fallback credential in OmniRoute, move OpenCode's compaction point to ~180K so a session never hits the hard 204,800 limit (one already did, once), run the 5 hard eval tasks against ThinkingCap, and optionally see whether a 2.5GbE switch port changes anything (the NIC links at 1 Gbps today; LAN is 942 Mbit/s both ways, 0.45 ms ping, which has not felt like a bottleneck once).
+The open list is short: renew the cloud fallback credential in OmniRoute, move OpenCode's compaction point to ~180K so a session never hits the hard 204,800 limit (one already did, once), run the 5 hard eval tasks against ThinkingCap, A/B Qwen4 against Flash-Next on real work rather than Qwen's own benchmarks and smoke tests, and optionally see whether a 2.5GbE switch port changes anything (the NIC links at 1 Gbps today; LAN is 942 Mbit/s both ways, 0.45 ms ping, which has not felt like a bottleneck once).
 
 The honest summary against the 3090: the gaming PC with Strata still decodes faster, and for one session at small context it wins outright. The M5 wins where my work lives. Two or three big concurrent agent sessions, all warm in cache, on a box that does one thing.

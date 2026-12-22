@@ -12,6 +12,38 @@
   ],
   "items": [
     {
+      "id": "https://docodethatmatters.com/m5-strix-halo-local-llm-server/",
+      "url": "https://docodethatmatters.com/m5-strix-halo-local-llm-server/",
+      "title": "I Replaced My Gaming PC with a 128GB Mini PC",
+      "summary": "Why and how I moved my daily coding model from an RTX 3090 Ti running Strata to a Bosgame M5 (Ryzen AI Max+ 395, 128GB unified memory) running Gufo with ThinkingCap-Qwen3.8-Flash-Next. The engine shoot-out between Vulkan, ROCm and Gufo, the quant conversion Gufo forced on me, 2 sessions of 200K context, 98.9% of prompt tokens served from cache, a three-day Qwen4-35B-A3B interlude that ended in arithmetic, and the DietPi and OmniRoute gotchas that bit.",
+      "image": "",
+      "date_published": "2026-11-18T00:00:00.000Z",
+      "date_modified": "2026-11-18T00:00:00.000Z",
+      "tags": [
+        "AI;DR",
+        "local llm",
+        "strix halo",
+        "ryzen ai max",
+        "bosgame m5",
+        "gufo",
+        "qwen3.8-flash-next",
+        "qwen4-35b-a3b",
+        "thinkingcap",
+        "mtp",
+        "opencode",
+        "omniroute",
+        "llama.cpp",
+        "rocm",
+        "homelab"
+      ],
+      "authors": [
+        {
+          "name": "Spencer Kittleson"
+        }
+      ],
+      "word_count": 2480
+    },
+    {
       "id": "https://docodethatmatters.com/burst-superres/",
       "url": "https://docodethatmatters.com/burst-superres/",
       "title": "I Built Photo Super-Resolution Without AI",
