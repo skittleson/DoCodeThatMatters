@@ -74,9 +74,10 @@ The editor's job is to disappear behind the writing.
   hairline border `rgba(230,237,243,0.13)`, Inconsolata throughout. No
   throwaway admin palette.
 - **Zen editing.** The CodeMirror surface is dark and full-bleed; markdown
-  formatting characters recede to muted grey so the prose leads. The toolbar sits
-  at 45% opacity until you hover or focus the editor, then comes to full —
-  quiet until you reach for it.
+  formatting characters recede to muted grey so the prose leads. On a mouse, the
+  toolbar sits at 45% opacity until you hover or focus the editor (quiet until
+  you reach for it). On touch there is no hover, so the toolbar is always full
+  opacity — the fade lives only in `@media (hover: hover)`.
 - **Buttons are ghost/outlined**, teal text + teal hairline, filling to solid
   teal on hover. Destructive (Logout, Cancel, Discard draft) steps down to muted
   or red, never competing with the primary Save.
@@ -93,3 +94,30 @@ Implementation gotchas (both cost a real cycle to find, keep them here):
   `!important` to win the cascade tie.
 - Verify with pixels, not grep: the page chrome themed fine while the editing
   surface stayed white — a grep for the palette passed a broken render twice.
+- The same Astro scoping trap bit `/admin/` too: its `#add-new-fab`, `#post-search`
+  and `.post-card` are built at runtime in JS, so scoped CSS silently missed them
+  (FAB floated to the document bottom, cards had no border). Both admin pages now
+  use `<style is:global>` — required whenever a standalone page styles runtime-built
+  DOM.
+
+## Mobile editing (phone-first for the admin surface)
+
+The editor is used on a phone on the go, so `/admin/` and `/edit/` are tuned as
+a thumb-first app, not a shrunk desktop page.
+
+- **Viewport + PWA.** Both pages carry `viewport-fit=cover`, `theme-color`,
+  apple/mobile web-app metas, an `apple-touch-icon`, and a dedicated
+  `/admin-manifest.json` (scope `/admin/`, standalone, portrait) so they install
+  to the home screen and launch app-like.
+- **No iOS focus-zoom.** All inputs/textarea are `font-size: 16px` (below 16px,
+  iOS zooms the whole page on focus). `touch-action: manipulation` kills the
+  300ms delay; tap-highlight removed.
+- **Safe areas.** Body padding and the sticky save bar add `env(safe-area-inset-*)`
+  so nothing hides under a notch or the home indicator.
+- **Reachable tools.** On mobile the formatting toolbar is ONE horizontally
+  scrollable sticky row (44–48px targets) — wrapping was tried and ate a third of
+  the screen. Save/Cancel are a sticky bottom bar with full-width buttons; the
+  post list has a filter box, whole-card tap targets, and a floating `+` FAB.
+- **Desktop unchanged.** Every mobile rule is inside `@media (max-width: 640px)`;
+  the hover-only toolbar fade is inside `@media (hover: hover)`. Verify both
+  viewports by pixels — a phone shot is the ground truth here.

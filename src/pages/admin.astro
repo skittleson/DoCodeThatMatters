@@ -5,8 +5,16 @@ export const prerender = true;
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Blog" />
+  <link rel="manifest" href="/admin-manifest.json" />
+  <link rel="apple-touch-icon" href="/images/apple-icon-180x180.png" />
   <title>Blog Admin</title>
-  <style>
+  <style is:global>
     :root { color-scheme: dark; }
     body {
       font-family: "Inconsolata", ui-monospace, monospace;
@@ -40,6 +48,33 @@ export const prerender = true;
     }
     button:hover { background: #39c5cf; color: #0d1117; }
     .error { color: #ff6b6b; margin-top: 0.5rem; }
+    * { -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { touch-action: manipulation; padding: 0 1rem calc(1rem + env(safe-area-inset-bottom)); }
+    @media (max-width: 640px) { body { margin-top: 2rem; } }
+    input[type="text"], input[type="password"] { font-size: 16px; }
+    #post-search {
+      width: 100%; padding: 0.6rem 0.75rem; margin-bottom: 0.75rem;
+      background: #161b22; color: #c9d1d9;
+      border: 1px solid rgba(230,237,243,0.13); border-radius: 6px;
+      font-family: inherit; font-size: 16px;
+    }
+    #post-search:focus { outline: none; border-color: #39c5cf; }
+    .post-card { display: block; text-decoration: none; color: inherit; }
+    .post-card-inner { padding: 0.85rem 1rem; margin: 0.5rem 0;
+      border: 1px solid rgba(230,237,243,0.13); border-radius: 6px; }
+    .post-card:active .post-card-inner { border-color: #39c5cf; background: #161b22; }
+    .post-card-title { font-weight: bold; word-break: break-word; }
+    .post-card-edit { color: #39c5cf; font-size: 0.85rem; margin-top: 0.2rem; }
+    #add-new-fab {
+      position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom));
+      z-index: 40; width: 56px; height: 56px; border-radius: 28px;
+      background: #39c5cf; color: #0d1117; border: none;
+      font-size: 1.6rem; line-height: 1; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .list-actions { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
   </style>
 </head>
 <body>
@@ -102,32 +137,36 @@ export const prerender = true;
 
         app.innerHTML = `
           <h2>Posts (${posts.length})</h2>
-          <div style="display:flex;gap:0.5rem;margin-bottom:0.5rem">
-            <button id="add-new-btn">+ Add New Post</button>
-            <button id="logout-btn" style="border-color:#ff6b6b;color:#ff6b6b">Logout</button>
-          </div>
+          <input type="text" id="post-search" placeholder="Filter posts…" autocomplete="off" />
           <div id="post-list"></div>
+          <button id="add-new-fab" title="Add new post" aria-label="Add new post">+</button>
         `;
 
         const listEl = document.getElementById('post-list');
-        posts.forEach(post => {
-          const slug = post.name.replace(/\.md$/, '');
-          const card = document.createElement('div');
-          card.style.cssText = 'padding:0.75rem 1rem;margin:0.5rem 0;border:1px solid rgba(230,237,243,0.13);border-radius:4px;';
-          card.innerHTML = `
-            <div style="font-weight:bold">${slug}</div>
-            <a href="/edit/?slug=${slug}" style="color:#39c5cf">Edit</a>
-          `;
-          listEl.appendChild(card);
-        });
+        const searchEl = document.getElementById('post-search');
 
-        document.getElementById('add-new-btn').addEventListener('click', () => {
+        function render(filter) {
+          const q = (filter || '').trim().toLowerCase();
+          const shown = q ? posts.filter(p => p.name.toLowerCase().includes(q)) : posts;
+          listEl.innerHTML = '';
+          if (!shown.length) {
+            listEl.innerHTML = '<p style="color:#8b949e">No posts match.</p>';
+            return;
+          }
+          shown.forEach(post => {
+            const slug = post.name.replace(/\.md$/, '');
+            const a = document.createElement('a');
+            a.className = 'post-card';
+            a.href = '/edit/?slug=' + slug;
+            a.innerHTML = `<div class="post-card-inner"><div class="post-card-title">${slug}</div><div class="post-card-edit">Edit →</div></div>`;
+            listEl.appendChild(a);
+          });
+        }
+        render('');
+
+        searchEl.addEventListener('input', () => render(searchEl.value));
+        document.getElementById('add-new-fab').addEventListener('click', () => {
           window.location.href = '/edit/';
-        });
-
-        document.getElementById('logout-btn').addEventListener('click', () => {
-          handleLogout();
-          window.location.reload();
         });
       } catch (e) {
         app.innerHTML = `<p class="error">Failed to load posts: ${e.message}</p>`;

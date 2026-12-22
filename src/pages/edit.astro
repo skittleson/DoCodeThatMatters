@@ -5,18 +5,28 @@ export const prerender = true;
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Edit" />
+  <link rel="manifest" href="/admin-manifest.json" />
+  <link rel="apple-touch-icon" href="/images/apple-icon-180x180.png" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Edit Post</title>
   <style is:global>
     :root { color-scheme: dark; }
+    * { -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { touch-action: manipulation; }
     body {
       font-family: "Inconsolata", ui-monospace, monospace;
       background: #0d1117;
       color: #c9d1d9;
       max-width: 1200px;
       margin: 2rem auto;
-      padding: 0 1rem;
+      padding: 0 1rem env(safe-area-inset-bottom);
     }
     h1 { color: #39c5cf; font-size: 1.5rem; font-weight: 400; letter-spacing: 0.02em; }
     @media (min-width: 640px) { h1 { font-size: 1.75rem; } }
@@ -24,6 +34,7 @@ export const prerender = true;
     input[type="text"], input[type="number"], input[type="date"], textarea {
       width: 100%;
       padding: 0.5rem;
+      font-size: 16px;
       background: #161b22;
       color: #c9d1d9;
       border: 1px solid rgba(230, 237, 243, 0.13);
@@ -154,11 +165,14 @@ export const prerender = true;
       border: 1px solid rgba(230, 237, 243, 0.13);
       border-bottom: none;
       border-radius: 4px 4px 0 0;
-      opacity: 0.45;
+      opacity: 1;
       transition: opacity 0.2s ease;
     }
     .EasyMDEContainer:hover .editor-toolbar,
     .EasyMDEContainer:focus-within .editor-toolbar { opacity: 1; }
+    @media (hover: hover) {
+      .EasyMDEContainer:not(:hover):not(:focus-within) .editor-toolbar { opacity: 0.45; }
+    }
     .EasyMDEContainer .editor-toolbar > * {
       color: #8b949e;
       background: transparent;
@@ -249,8 +263,37 @@ export const prerender = true;
 
     /* Mobile responsiveness — allow toolbar to wrap, shrink fullscreen */
     @media (max-width: 640px) {
-      .EasyMDEContainer .editor-toolbar { flex-wrap: wrap; }
+      .EasyMDEContainer .editor-toolbar { flex-wrap: nowrap; }
       .EasyMDEContainer .CodeMirror { min-height: 300px; }
+      /* sticky formatting toolbar so tools stay reachable while typing */
+      .EasyMDEContainer .editor-toolbar {
+        position: sticky; top: 0; z-index: 20;
+        min-height: 48px;
+        display: flex; flex-wrap: nowrap;
+        overflow-x: auto; overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        align-items: stretch;
+        white-space: nowrap;
+        padding: 0 0.25rem;
+      }
+      .EasyMDEContainer .editor-toolbar > * {
+        flex: 0 0 auto;
+        min-width: 44px; min-height: 48px;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .EasyMDEContainer .editor-toolbar i.separator { flex: 0 0 auto; }
+      /* sticky Save/Cancel footer, clear of the home indicator */
+      .btn-row {
+        position: sticky; bottom: 0; z-index: 30;
+        margin-top: 1rem;
+        padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom));
+        background: rgba(13, 17, 23, 0.88);
+        backdrop-filter: blur(6px);
+        border-top: 1px solid rgba(230, 237, 243, 0.13);
+      }
+      .btn-row button { margin-top: 0; flex: 1; min-height: 46px; }
+      h1 { position: sticky; top: 0; z-index: 10; background: #0d1117; margin: 0 -1rem 0.5rem; padding: 0.6rem 1rem; }
+      body { padding-top: calc(1rem + env(safe-area-inset-top)); margin-top: 0; }
     }
   </style>
 </head>
