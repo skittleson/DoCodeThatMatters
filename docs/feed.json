@@ -12,6 +12,32 @@
   ],
   "items": [
     {
+      "id": "https://docodethatmatters.com/move-to-local-models/",
+      "url": "https://docodethatmatters.com/move-to-local-models/",
+      "title": "I run everything local now",
+      "summary": "Why I moved to local models only. Privacy is the main reason. Keeping up is the hard part, not the electricity cost. I run Qwen3.8-Flash-Next and a decider model on a Bosgame M5 with Strix Halo. An RTX 3090 Ti runs two Qwen models on Strata. A Framework 16 with a 5070 handles small models and speech-to-text.",
+      "image": "/images/local-models-fleet.jpg",
+      "date_published": "2026-12-28T00:00:00.000Z",
+      "date_modified": "2026-12-28T00:00:00.000Z",
+      "tags": [
+        "local models",
+        "qwen4",
+        "mini pcs",
+        "strix halo",
+        "bosgame m5",
+        "strata",
+        "dietpi",
+        "privacy",
+        "qwen3.8-flash-next"
+      ],
+      "authors": [
+        {
+          "name": "Spencer Kittleson"
+        }
+      ],
+      "word_count": 742
+    },
+    {
       "id": "https://docodethatmatters.com/m5-strix-halo-local-llm-server/",
       "url": "https://docodethatmatters.com/m5-strix-halo-local-llm-server/",
       "title": "I Replaced My Gaming PC with a 128GB Mini PC",
