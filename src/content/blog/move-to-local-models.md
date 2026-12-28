@@ -54,6 +54,14 @@ With the 3090 Ti, I'm limited to 24GB only, so I run two Qwen models on the [Str
 And then I have a [Framework 16](https://frame.work/laptop16) laptop with a 5070 in it, and that one is just for local development, small models, and speech-to-text. Nothing too big. The 5070 in a laptop only has 8GB of VRAM, so that's the ceiling for what fits on it.
 
 
+## The benchmarks
+
+Every model swap gets benchmarked on real prompts before it stays. These are from my December logs, each machine running the model it serves today:
+
+<img src="/images/bench-fleet.svg" alt="Benchmark chart: generation speed, Gaming PC RTX 3090 Ti at 421 tokens per second versus Bosgame M5 Strix Halo at 60. Prompt read speed, 4,933 versus 1,790 tokens per second." width="900" height="364">
+
+The 3090 Ti reads prompts about three times faster and generates several times faster, which is why Qwen4, my main coding model, lives on the card while the M5 handles Flash-Next agent traffic. Unified memory can't beat GDDR6 on bandwidth, no matter how much of it you have.
+
 ## Connecting the machines together
 
 I access everything through local development using Claude Code / OpenCode / OpenChamber. I have Tailscale as part of my interconnection for all of these machines. This lets me work remotely from my phone or laptop and keeps the machines spread out wherever they're useful. I also use a central tool called [OmniRoute](https://github.com/diegosouzapw/OmniRoute) to proxy everything into one API, with some nice rules around it for distribution and caching.

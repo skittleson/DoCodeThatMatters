@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 364" width="900" height="364" role="img" aria-label="Local model throughput: generation speed and prompt read speed in tokens per second on an RTX 3090 Ti and a Bosgame M5 Strix Halo">
+<title>Local model throughput benchmarks</title>
+<desc>Generation and prompt-read speed for the two local workhorses, tokens per second, December 2026 logs.</desc>
+<defs><style>.sans { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, sans-serif; } .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }</style>
+<linearGradient id="bgBench" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#0b1120"/><stop offset="100%" stop-color="#111827"/>
+</linearGradient></defs>
+<rect x="0" y="0" width="900" height="364" rx="16" fill="url(#bgBench)"/>
+<rect x="0.5" y="0.5" width="899" height="363" rx="15.5" fill="none" stroke="#e2e8f0" stroke-opacity="0.10"/>
+<text x="28" y="40" class="sans" font-size="15.5" font-weight="650" fill="#f8fafc">Generation speed <tspan font-size="12" font-weight="450" fill="#94a3b8">· single request, median</tspan></text>
+<text x="28" y="79" class="sans" font-size="13" font-weight="550" fill="#e2e8f0">Gaming PC — RTX 3090 Ti</text>
+<text x="28" y="94" class="mono" font-size="10.5" fill="#64748b">Qwen4-35B-A3B · Strata + MTP</text>
+<rect x="258" y="70" width="494" height="18" rx="5" fill="#e2e8f0" fill-opacity="0.06"/>
+<rect x="258" y="70" width="494" height="18" rx="5" fill="#38bdf8" fill-opacity="0.9"/>
+<text x="872" y="84" class="mono" font-size="13.5" font-weight="600" fill="#f8fafc" text-anchor="end">421 t/s</text>
+<text x="28" y="129" class="sans" font-size="13" font-weight="550" fill="#e2e8f0">Bosgame M5 — Strix Halo</text>
+<text x="28" y="144" class="mono" font-size="10.5" fill="#64748b">Qwen3.8-Flash-Next · Gufo + MTP</text>
+<rect x="258" y="120" width="494" height="18" rx="5" fill="#e2e8f0" fill-opacity="0.06"/>
+<rect x="258" y="120" width="70" height="18" rx="5" fill="#a78bfa" fill-opacity="0.9"/>
+<text x="872" y="134" class="mono" font-size="13.5" font-weight="600" fill="#f8fafc" text-anchor="end">60 t/s</text>
+<line x1="28" y1="170" x2="872" y2="170" stroke="#e2e8f0" stroke-opacity="0.08"/>
+<text x="28" y="204" class="sans" font-size="15.5" font-weight="650" fill="#f8fafc">Prompt read speed <tspan font-size="12" font-weight="450" fill="#94a3b8">· prefill</tspan></text>
+<text x="28" y="243" class="sans" font-size="13" font-weight="550" fill="#e2e8f0">Gaming PC — RTX 3090 Ti</text>
+<text x="28" y="258" class="mono" font-size="10.5" fill="#64748b">8K prompt read</text>
+<rect x="258" y="234" width="494" height="18" rx="5" fill="#e2e8f0" fill-opacity="0.06"/>
+<rect x="258" y="234" width="494" height="18" rx="5" fill="#38bdf8" fill-opacity="0.9"/>
+<text x="872" y="248" class="mono" font-size="13.5" font-weight="600" fill="#f8fafc" text-anchor="end">4,933 t/s</text>
+<text x="28" y="293" class="sans" font-size="13" font-weight="550" fill="#e2e8f0">Bosgame M5 — Strix Halo</text>
+<text x="28" y="308" class="mono" font-size="10.5" fill="#64748b">5K prompt read (cached)</text>
+<rect x="258" y="284" width="494" height="18" rx="5" fill="#e2e8f0" fill-opacity="0.06"/>
+<rect x="258" y="284" width="179" height="18" rx="5" fill="#a78bfa" fill-opacity="0.9"/>
+<text x="872" y="298" class="mono" font-size="13.5" font-weight="600" fill="#f8fafc" text-anchor="end">1,790 t/s</text>
+<text x="28" y="344" class="mono" font-size="10.5" fill="#64748b">Dec 2026 logs · Strata 0.2.37 (sm_86) vs Gufo 0.43 (gfx1151) · MTP drafting on both</text>
+</svg>
