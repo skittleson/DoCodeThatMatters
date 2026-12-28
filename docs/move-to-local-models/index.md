@@ -35,7 +35,42 @@ And then I have a [Framework 16](https://frame.work/laptop16) laptop with a 5070
 
 Every model swap gets benchmarked on real prompts before it stays. These are from my December logs, each machine running the model it serves today:
 
-<img src="/images/bench-fleet.svg" alt="Benchmark chart: generation speed, Gaming PC RTX 3090 Ti at 421 tokens per second versus Bosgame M5 Strix Halo at 60. Prompt read speed, 4,933 versus 1,790 tokens per second." width="900" height="364">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 348" width="760" height="348" role="img" aria-label="Local model throughput benchmarks: generation speed, Gaming PC RTX 3090 Ti at 421 versus Bosgame M5 Strix Halo at 60 tokens per second; prompt read speed, 4,933 versus 1,790 tokens per second" style="max-width:100%;height:auto;display:block;margin:1.5em 0">
+<title>Local model throughput benchmarks</title>
+<desc>Generation and prompt-read speed for the two local workhorses, tokens per second, December 2026 logs.</desc>
+<defs><style>.sans { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, sans-serif; } .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }</style>
+<linearGradient id="bgFleet" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#0b0d13"/><stop offset="100%" stop-color="#111622"/>
+</linearGradient></defs>
+<rect x="0" y="0" width="760" height="348" rx="18" fill="url(#bgFleet)"/>
+<rect x="0.5" y="0.5" width="759" height="347" rx="17.5" fill="none" stroke="#ffffff" stroke-opacity="0.10"/>
+<text x="28" y="44" class="sans" font-size="22" font-weight="700" fill="#f4f4f5">Generation speed</text>
+<text x="732" y="42" text-anchor="end" class="mono" font-size="14" font-weight="600" fill="#94a3b8">tok/s · quiet box</text>
+<text x="28" y="80" class="sans" font-size="17" font-weight="600" fill="#e2e8f0">Gaming PC · 3090 Ti</text>
+<rect x="218" y="67" width="330" height="16" rx="8" fill="#1e2536"/>
+<rect x="218" y="67" width="330" height="16" rx="8" fill="#22c55e"/>
+<text x="638" y="80" text-anchor="end" class="mono" font-size="16.5" font-weight="700" fill="#f8fafc">421</text>
+<text x="732" y="80" text-anchor="end" class="mono" font-size="13" font-weight="600" fill="#22c55e">Qwen4</text>
+<text x="28" y="122" class="sans" font-size="17" font-weight="600" fill="#e2e8f0">Bosgame M5</text>
+<rect x="218" y="109" width="330" height="16" rx="8" fill="#1e2536"/>
+<rect x="218" y="109" width="47" height="16" rx="8" fill="#a855f7"/>
+<text x="638" y="122" text-anchor="end" class="mono" font-size="16.5" font-weight="700" fill="#f8fafc">60</text>
+<text x="732" y="122" text-anchor="end" class="mono" font-size="13" font-weight="600" fill="#a855f7">Flash-Next</text>
+<line x1="28" y1="165" x2="732" y2="165" stroke="#64748b" stroke-opacity="0.25"/>
+<text x="28" y="201" class="sans" font-size="22" font-weight="700" fill="#f4f4f5">Prompt read speed</text>
+<text x="732" y="199" text-anchor="end" class="mono" font-size="14" font-weight="600" fill="#94a3b8">tok/s · prefill</text>
+<text x="28" y="237" class="sans" font-size="17" font-weight="600" fill="#e2e8f0">Gaming PC · 3090 Ti</text>
+<rect x="218" y="224" width="330" height="16" rx="8" fill="#1e2536"/>
+<rect x="218" y="224" width="330" height="16" rx="8" fill="#22c55e"/>
+<text x="638" y="237" text-anchor="end" class="mono" font-size="16.5" font-weight="700" fill="#f8fafc">4,933</text>
+<text x="732" y="237" text-anchor="end" class="mono" font-size="13" font-weight="600" fill="#22c55e">8K prompt</text>
+<text x="28" y="279" class="sans" font-size="17" font-weight="600" fill="#e2e8f0">Bosgame M5</text>
+<rect x="218" y="266" width="330" height="16" rx="8" fill="#1e2536"/>
+<rect x="218" y="266" width="120" height="16" rx="8" fill="#a855f7"/>
+<text x="638" y="279" text-anchor="end" class="mono" font-size="16.5" font-weight="700" fill="#f8fafc">1,790</text>
+<text x="732" y="279" text-anchor="end" class="mono" font-size="13" font-weight="600" fill="#a855f7">5K cached</text>
+<text x="28" y="326" class="mono" font-size="12" fill="#64748b">Dec 2026 logs · Strata 0.2.37 vs Gufo 0.43 · MTP drafting on both</text>
+</svg>
 
 The 3090 Ti reads prompts about three times faster and generates several times faster, which is why Qwen4, my main coding model, lives on the card while the M5 handles Flash-Next agent traffic. Unified memory can't beat GDDR6 on bandwidth, no matter how much of it you have.
 
