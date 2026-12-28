@@ -21,9 +21,9 @@ draft: false
 ---
 
 
-It's time to move to local models only. There are several reasons why, but I think the main one is privacy, and Anthropic's inability to serve the individual developers who built its market.
+It's time to move to local models only. There are several reasons why, but I think the main one is privacy and Anthropic's inability to serve the individual developers who built its market.
 
-I've been a big advocate of local models for most of this year and some of last year as well, because I've been running a lot of my smaller tasks and non-critical systems. I went all-in on local models in early August, and started shifting away from Anthropic altogether. I still spin up a frontier model now and then to see what I'm missing, but for the most part all my work runs local.
+I've been a big advocate of local models for most of this year and some of last year as well because I've been running a lot of my smaller tasks and non-critical systems. I went all-in on local models in early August and started shifting away from Anthropic altogether. I still spin up a frontier model now and then to see what I'm missing, but for the most part all my work runs local.
 
 ## The setup posts
 
@@ -47,7 +47,7 @@ There are a couple different pieces of hardware I would recommend. I've done som
 
 With these machines I do something different with every single one of them for different purposes. I want to explain that because I feel like you can get lost in having all this equipment and you don't know how to optimize it for your use cases. I want to go over the optimization use cases I've already done.
 
-I use the Strix Halo machine, which is a Ryzen one, for one purpose: running [Qwen3.8-Flash-Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next), which is a good model, nearly a frontier model. I also have a decider model on there to help me auto-pick choices for me, like a System One model. I use a special [Gufo](https://github.com/gufo-org/gufo) engine to run both of these models.
+I use the Ryzen Strix Halo machine for one purpose: running [Qwen3.8-Flash-Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next). It's a good model, nearly a frontier model. I also have a decider model on there to help me auto-pick choices for me, like a System One model. I use a special [Gufo](https://github.com/gufo-org/gufo) engine to run both of these models.
 
 With the 3090 Ti, I'm limited to 24GB only, so I run two Qwen models on the [Strata](https://github.com/Niko1221/Strata) engine. That allows me to get the most context, and it seems to work well. Those two work fine.
 
