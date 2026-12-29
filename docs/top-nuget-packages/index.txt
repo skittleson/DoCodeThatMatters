@@ -1,11 +1,14 @@
+# Top 5 Nuget Packages
+
+URL: https://docodethatmatters.com/top-nuget-packages/ | Date: 2022-03-07
+
 Using these nuget projects consistently in most projects I'm building.  See the examples in the details for usage.
 
-FluentValidation
+## FluentValidation
 
     Install-Package FluentValidation
-
-<details>
-<summary>Doing user input validation can be tedious. This makes it less so.</summary>
+Doing user input validation can be tedious. This makes it less so.
+```csharp
 public class CustomerValidator: AbstractValidator<Customer> {
     public CustomerValidator() {
         RuleFor(x => x.Surname).NotEmpty();
@@ -27,22 +30,16 @@ ValidationResult results = validator.Validate(customer);
 
 bool success = results.IsValid;
 IList<ValidationFailure> failures = results.Errors;
-</details>
-
+```
 GitHub reference (https://github.com/FluentValidation/FluentValidation)
 
-Microsoft.Extensions.DependencyInjection
+## Microsoft.Extensions.DependencyInjection
 
     Install-Package Microsoft.Extensions.DependencyInjection
-
-<details>
-<summary>
 Dependency injection aka inversion of control is a popular pattern.  Lately I've stuck with the Microsoft version as it integrates nicely with ASP.net and fairly simple. Unit testing becomes easier since the interfaces can be mocked.
-</summary>
-<br/>
-
 In this example, a service collection is created using interfaces with corresponding  concrete implementation.  Then one service is used within a scope.
 
+```csharp
 var services = new ServiceCollection();
 services.AddSingleton<IFoo>(new Foo());
 services.AddScoped<IBar, Bar>();
@@ -51,37 +48,31 @@ var provider = services.BuildServiceProvider();
 // usage
 using var scope = _provider.CreateScope();
 var instance = scope.ServiceProvider.GetService<IBar>();
-
-</details>
-
+```
 Usage reference (https://docs.microsoft.com/en-us/dotnet/core/extensions/dependency-injection-usage)
 
-Easy.Common
+## Easy.Common
 
     Install-Package Easy.Common
+Have you ever tried counting lines of a very large file? If not, it can get complicated quick.
 
-<details>
-<summary>Have you ever tried counting lines of a very large file? If not, it can get complicated quick.</summary>
-
+```csharp
 var file = new FileInfo("veryLargerFile.csv");
 using var stream = file.OpenRead(); 
 var lines = stream.CountLines();
-    
-
-</details>
-
+```    
 There are other useful extensions. GitHub reference (https://github.com/NimaAra/Easy.Common)
 
-Xunit, Moq, AutoMoq
+## Xunit, Moq, AutoMoq
 
     Install-Package xunit
     Install-Package Moq 
     Install-Package AutoFixture.AutoMoq
-<details>
-<summary>Example of mocking </summary>
+Example of mocking 
 
+```csharp
     [Fact]
-    public async Task Cangetmessagefromcache() {
+    public async Task Can_get_message_from_cache() {
 
         // Arrange
         var expected = _fixture.Create<uint>();
@@ -97,17 +88,15 @@ Xunit, Moq, AutoMoq
         // Assert
         Assert.Equal(expected, uint.Parse(message.Headers["UID"]));
     }
-
-</details>
+```
 Xunit getting started (https://xunit.net/docs/getting-started/netcore/cmdline)
 https://www.developerhandbook.com/unit-testing/writing-unit-tests-with-nunit-and-moq/#:~:text=Moq%20provides%20you%20methods%20to%20confirm%20that%20particular,was%20called%20a%20particular%20number%20of%20times.%20
-Polly
+## Polly
 
     Install-Package Polly
+Need retry logic?  Exponential back off? This project solves the problems easily with tons of of extensions!
 
-<details>
-<summary>Need retry logic?  Exponential back off? This project solves the problems easily with tons of of extensions!</summary>
-
+```csharp
 var retryPolicy = Policy.Handle<TransientException>()
 .WaitAndRetry(retryCount: 3, sleepDurationProvider: _ => TimeSpan.FromSeconds(1));
 
@@ -117,11 +106,9 @@ retryPolicy.Execute(() =>
     Log($"Attempt {++attempt}");
     throw new TransientException();
 });
-
-</details>
-
+```
  GitHub reference (https://github.com/App-vNext/Polly)
-Honorable mentions
+## Honorable mentions
 
 - LambdaSharp (https://lambdasharp.net) - deploy to AWS lambda and resources easier and safer.
 - PubSub (https://github.com/upta/pubsub) - publish and subscribe pattern

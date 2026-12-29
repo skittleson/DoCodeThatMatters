@@ -4,6 +4,9 @@ I was building a service that needed to call another internal API on behalf of a
 I built a demo repo (https://github.com/skittleson/IdentityExchangeAppsDemo) that runs both approaches side by side - Keycloak with native RFC 8693 (https://datatracker.ietf.org/doc/html/rfc8693), and Authentik with the JWT federation workaround - so you can see exactly where they diverge.
 
 The Use Case
+
+
+
 App A cannot just forward the user's token. It has aud: app-a. App B will reject it. You cannot mint a new token yourself - that defeats the whole point of a trusted identity provider.
 
 You need the IdP to issue a new token for App B, carrying the original user's sub.
@@ -13,6 +16,9 @@ Option A: How Authentik Handles Token Exchange Without RFC 8693 (JWT Authenticat
 Authentik does not implement RFC 8693 (https://datatracker.ietf.org/doc/html/rfc8693). What it does offer is JWT authentication (https://docs.goauthentik.io/add-secure-apps/providers/oauth2/machinetomachine/#jwt-authentication) (RFC 7523 (https://datatracker.ietf.org/doc/html/rfc7523) client assertion), which lets one service prove it is who it says it is using a signed JWT as the client_assertion.
 
 App A posts to the token endpoint using client_credentials with the user's access token as the assertion (app-a/server.js#L212-L217 (https://github.com/skittleson/IdentityExchangeAppsDemo/blob/main/app-a/server.js#L212-L217)):
+
+
+
 One note on the client_assertion field: RFC 7523 (https://datatracker.ietf.org/doc/html/rfc7523) normally expects a JWT signed by the client's own private key, not a user's access token. Authentik's federated provider feature accepts the user's access token here because it trusts the issuer, not because this is standard RFC 7523 client authentication. It works, but it is Authentik-specific behavior.
 
 Authentik verifies App A's token comes from a trusted federated provider, then issues a new token with aud: app-b.
@@ -20,22 +26,23 @@ Authentik verifies App A's token comes from a trusted federated provider, then i
 The problem: the issued token's sub is not the user. It is a service account - something like ak-App-A-Provider-client_credentials. Authentik has no mechanism in this grant path to forward the original user's identity into the token.
 
 So App A passes the user identity separately when calling App B (app-a/server.js#L209-L217 (https://github.com/skittleson/IdentityExchangeAppsDemo/blob/main/app-a/server.js#L209-L217)):
+
+
+
 App B trusts X-User-Sub because the bearer token proves the caller is App A's server. That trust is implicit, not cryptographic. A bug or compromise in App A could cause App B to return another user's data. The user identity is not bound to the token - it is just a header anyone with App A's credentials could fabricate.
 
 The concrete risk: if App A is ever compromised (a dependency vulnerability, a leaked secret, a misconfigured env var) an attacker can call App B as any user in the system. The IdP has no knowledge of who the request is "for." App A decides that, and App B trusts it. With the Keycloak path, the IdP is the one asserting the user's identity in the token. App A cannot forge that claim even if it is fully compromised.
+See it running with Authentik
 
-<details>
-<summary>See it running with Authentik</summary>
-
-<img src="https://raw.githubusercontent.com/skittleson/IdentityExchangeAppsDemo/main/demo/demo-authentik.gif" alt="Authentik demo: login, SSO into App B, todo count appears in App A with orange workaround badge" loading="lazy" />
-
-</details>
-
+Image: Authentik demo: login, SSO into App B, todo count appears in App A with orange workaround badge (https://raw.githubusercontent.com/skittleson/IdentityExchangeAppsDemo/main/demo/demo-authentik.gif)
 Option B: OAuth 2.0 Token Exchange with Keycloak (RFC 8693, Native Support)
 
 Keycloak has supported RFC 8693 (https://datatracker.ietf.org/doc/html/rfc8693) token exchange natively since version 12. The grant type is urn:ietf:params:oauth:grant-type:token-exchange.
 
 App A posts the user's access token as the subject_token and asks for a new one scoped to App B (app-a/server.js#L168-L185 (https://github.com/skittleson/IdentityExchangeAppsDemo/blob/main/app-a/server.js#L168-L185)):
+
+
+
 Keycloak validates the subject_token, checks the exchange policy, and issues a new token with:
 
 - aud: app-b
@@ -43,22 +50,29 @@ Keycloak validates the subject_token, checks the exchange policy, and issues a n
 - azp: app-a - records who performed the exchange
 
 With the user's sub already in the token, App A calls App B with no extra header (app-a/server.js#L188-L196 (https://github.com/skittleson/IdentityExchangeAppsDemo/blob/main/app-a/server.js#L188-L196)):
+
+
+
 App B validates the token's audience and reads sub directly from it. No extra header. No implicit trust. The user identity is cryptographically bound.
+See it running with Keycloak
 
-<details>
-<summary>See it running with Keycloak</summary>
-
-<img src="https://raw.githubusercontent.com/skittleson/IdentityExchangeAppsDemo/main/demo/demo-keycloak.gif" alt="Keycloak demo: login, SSO into App B, todo count appears in App A with green RFC 8693 compliant badge" loading="lazy" />
-
-</details>
-
+Image: Keycloak demo: login, SSO into App B, todo count appears in App A with green RFC 8693 compliant badge (https://raw.githubusercontent.com/skittleson/IdentityExchangeAppsDemo/main/demo/demo-keycloak.gif)
 On the App B Side
 
 App B enforces a strict audience check on every service-to-service call via requireServiceAuth (app-b/server.js#L88-L102 (https://github.com/skittleson/IdentityExchangeAppsDemo/blob/main/app-b/server.js#L88-L102)):
+
+
+
 Then the /api/todos/count handler branches on IDP_TYPE to get the user identity from the right place (app-b/server.js#L162-L175 (https://github.com/skittleson/IdentityExchangeAppsDemo/blob/main/app-b/server.js#L162-L175)):
+
+
+
 This is where the security models visibly diverge. Keycloak: identity comes from the token. Authentik: identity comes from a header App A set.
 
 Keycloak vs Authentik: What Is the Security Difference in Token Exchange?
+
+
+
 | IdP       | Grant Type                    | RFC 8693 | Identity Chain  |
 |-----------|-------------------------------|----------|-----------------|
 | Authentik | client_credentials (RFC 7523 (https://datatracker.ietf.org/doc/html/rfc7523) client assertion) | No | Broken — requires manual X-User-Sub header |
@@ -69,7 +83,13 @@ With Authentik, you are trusting App A to tell the truth about who the user is. 
 Running It
 
 Clone the repo, copy the env file, pick a stack:
+
+
+
 Add these to /etc/hosts first (both stacks use port 9000):
+
+
+
 Wait ~30 seconds for Keycloak to initialize. Then:
 
 - App A: http://localhost:3993 (login here)

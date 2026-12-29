@@ -1,6 +1,6 @@
 AI;DR — This post was written with AI assistance, then edited by me. The logs, numbers, and commands are from my own box.
 
-Inkling 2 Mini arrived on November 20 with something most new models don't: an official draft model from Thinking Machines, called DSpark. vLLM supports it day-0 (https://vllm.ai/blog/2026-11-20-inkling2-mini) with numspeculativetokens: 7. My Inkling server runs llama.cpp on the homelab box, and llama.cpp had no Inkling draft path. So I ported one.
+Inkling 2 Mini arrived on November 20 with something most new models don't: an official draft model from Thinking Machines, called DSpark. vLLM supports it day-0 (https://vllm.ai/blog/2026-11-20-inkling2-mini) with num_speculative_tokens: 7. My Inkling server runs llama.cpp on the homelab box, and llama.cpp had no Inkling draft path. So I ported one.
 
 Here's where the speed comes from, and what it took.
 

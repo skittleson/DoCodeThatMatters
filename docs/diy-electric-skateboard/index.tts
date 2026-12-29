@@ -11,19 +11,19 @@ Most skateboard truck hangers are not long which limits the selection. Space is 
 Electric Speed Controller
 
 Also known as the ESC. The foundation to building an electrical skateboard is the electronic parts, constraints, and physical layout of components. Here is an electrical diagram of the build. More information here (https://www.electric-skateboard.builders/t/wiki-a-beginner-guide-to-diy-an-esk8/46844).
-!Diagram of esk8 electronics (/images/diagramSkateboard.jpg)
+Image: Diagram of esk8 electronics (https://docodethatmatters.com/images/diagramSkateboard.jpg)
 
 An electrical speed controller can control the speed of an electric motor using a signal provided by a remote. This signal acts as throttle for the electric motor. First attempt was an inexpensive $25 120A ESC (electric speed controller) for RC projects.  While it worked the ESC got too hot.  It wasn't designed for the amount amps pushing through and the motor was over sized.  These RC ESCs have simple configurations.
 
 An open source project, VESC (https://vesc-project.com/), is a software controlled electronic speed control made for scooters, skateboards, and bikes all for a reasonable price!  Configuration is done through software with a wizard that is easy to follow with great documentation. Before buying any parts, checkout the VESC calculator (https://vesc-project.com/calculators) to help purchase motors and batteries. You can purchase one from Amazon here (https://www.amazon.com/dp/B08725X8CT?tag=dctm-20).
 
-!VESC Hardware (/images/vesc.jpg)
+Image: VESC Hardware (https://docodethatmatters.com/images/vesc.jpg)
 
 Batteries
 
 Batteries are dangerous! Be extra careful on handling and wiring them. There are 2 primary choices for batteries: lithium ion and lithium polymer (lipo). Similar in chemistry but used in different applications. Both can work in this project. In earlier experiments, lipos were used since they are smaller and available. In the 2nd prototype, two 10s2p batteries from hover boards were used.
 
-!Hoverboard battery at 4400mah with an XT60 connector (/images/hoverboardBattery.jpg)
+Image: Hoverboard battery at 4400mah with an XT60 connector (https://docodethatmatters.com/images/hoverboardBattery.jpg)
 
 Motor, Gears, and Wheels
 
@@ -31,13 +31,13 @@ This ESK8 Calculator (http://calc.esk8.it/) was a great find! This will let you 
 
 Here is a common gears and belt kit. 48 Teeth Bore (the big gear): 22mm; 16 Teeth Bore: 8mm (the small gear).
 
-!38 teeth rear gear (/images/FreeCAD_5GwuSzs725.png)
+Image: 38 teeth rear gear (https://docodethatmatters.com/images/FreeCAD_5GwuSzs725.png)
 
-!Motor, battery, and gear ratio calculation (/images/DiySkateboardCalc.png)
+Image: Motor, battery, and gear ratio calculation (https://docodethatmatters.com/images/DiySkateboardCalc.png)
 
-!Top view of truck with motor mounted. (/images/truckWithMotor01.jpg)
+Image: Top view of truck with motor mounted. (https://docodethatmatters.com/images/truckWithMotor01.jpg)
 
-!Side view of truck with motor mounted. (/images/truckWithMotor02.jpg)
+Image: Side view of truck with motor mounted. (https://docodethatmatters.com/images/truckWithMotor02.jpg)
 
 Common Questions
 

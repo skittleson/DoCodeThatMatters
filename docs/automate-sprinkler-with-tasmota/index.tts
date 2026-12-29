@@ -4,7 +4,7 @@ Project Research
 
 Want to improve your home's sprinkler system without breaking the bank? One solution is to use a combination of inexpensive hardware and customizable open-source software. This approach allows for flexibility and the ability to add additional features as needed. The main goal is to trigger the water sprinkler solenoid to turn on or off based on specific conditions such as time, including sunrise and sunset, humidity, and temperature. By implementing this method, you can achieve better results with low effort.
 
-<small>(there is affiliate links on this page for hardware used in this project)</small>
+(there is affiliate links on this page for hardware used in this project)
 
 Must Haves
 
@@ -36,7 +36,7 @@ At the lowest level, the IoT hardware should be the following:
 
 \$20 USD over-the-shelf Sonoff hardware that does those 3 out of 4 easily. The 4th point needs to have special programming. There are multiple options out there but this fulfills the need of an "over-the-shelf" device that can be used with open source software.
 
-![Sonoff device (/images/sonoff_temp.jpg)](https://www.amazon.com/dp/B0B5GM1LTG?tag=dctm-20)
+Image: Sonoff device (https://docodethatmatters.com/images/sonoff_temp.jpg) (https://www.amazon.com/dp/B0B5GM1LTG?tag=dctm-20)
 
 The easiest way to wire this up is using an existing extension cord, cut into it, then follow the directions of wiring Sonoff guide. Plug one into the 24 VAC power supply (https://amzn.to/3DcQpiY) of an existing water sprinkler adapter.
 
@@ -49,8 +49,8 @@ Alternative hardware that I ended up using:
 | solid state relay (https://www.amazon.com/dp/B00HV974KC?tag=dctm-20) | Switches the 24 VAC sprinkler valve | Amazon (https://www.amazon.com/dp/B00HV974KC?tag=dctm-20) |
 | BME280 (temperature, humidity, and pressure) (https://amzn.to/365HD4Z) | Skips watering when too cold/humid | Amazon (https://amzn.to/365HD4Z) |
 
-!Sprinkler PCB 3D (/images/sprinklerPcb3d.jpg)
-!Sprinkler PCB (/images/sprinklerPcb.png)
+Image: Sprinkler PCB 3D (https://docodethatmatters.com/images/sprinklerPcb3d.jpg)
+Image: Sprinkler PCB (https://docodethatmatters.com/images/sprinklerPcb.png)
 
 Software
 
@@ -63,9 +63,6 @@ The device can be flashed with open source software Tasmota (https://tasmota.git
 - Multiple ways of interacting (command line, MQTT, web UI)
 
 Here is a video on how to flash and setup the device when you get it (this is really common with this device).
-
-<iframe width="560" height="315" src="https://www.youtube.com/embed/LwZltnda4v8" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-
 Wiring & Module Parameters
 
 - D2 GPIO4 -> I2C SDA
@@ -99,13 +96,13 @@ Timers on
 
 ⭐ It's adjustable in Web UI as well.
 
-!Sunrise Starting Timer (/images/sprinklerTimer1.png)
+Image: Sunrise Starting Timer (https://docodethatmatters.com/images/sprinklerTimer1.png)
 
 To stop the watering. Timer 3 has a 20 minute offset. This allows for 20 minutes of watering. Do the same for Timer 4 for sunset. Per the Tasmota docs:
 
 When Mode 1 or Mode 2 is used, Latitude and Longitude become available. In that case the Time value is always used as an offset so make sure to set it to 00:00 if no offset is wanted
 
-!Sunrise Stopping Timer (/images/sprinklerTimer3.png)
+Image: Sunrise Stopping Timer (https://docodethatmatters.com/images/sprinklerTimer3.png)
 
 Using the Tasmota Web Console Command line, type in the timers to verify:
 Timer1 , Timer2 , Timer3 and Timer4 .
@@ -123,15 +120,15 @@ Extending to other Platforms (Optional)
 
 Using a simple flow in NodeRed, I've added support for a UI and Alexa control with tracking usage via Graphana. Using the MQTT message tele/tasmota_YOURDEVICE/SENSOR , the data is formatted and sent to a local Graphana instance (https://grafana.com/tutorials/install-grafana-on-raspberry-pi/#3) on a Raspberry PI.
 
-!Node red with Alexa support (/images/sprinklerNodeRedWithAlexa.png)
+Image: Node red with Alexa support (https://docodethatmatters.com/images/sprinklerNodeRedWithAlexa.png)
 
-!Node red UI (/images/sprinklerNodeRedUI.png)
+Image: Node red UI (https://docodethatmatters.com/images/sprinklerNodeRedUI.png)
 
 Simple tracking the ON/OFF state of tasmota MQTT messages
 
-!Graphana dashboard from Tasmota MQTT (/images/sprinklerGraphana.png)
+Image: Graphana dashboard from Tasmota MQTT (https://docodethatmatters.com/images/sprinklerGraphana.png)
 
-!Graphana dashboard from Tasmota MQTT 7 days (/images/sprinklerGraphana7Days.png)
+Image: Graphana dashboard from Tasmota MQTT 7 days (https://docodethatmatters.com/images/sprinklerGraphana7Days.png)
 
 Setup Rules (Optional)
 

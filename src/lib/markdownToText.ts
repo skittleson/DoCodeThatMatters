@@ -1,13 +1,104 @@
-/**
- * Shared prose transformations applied by all three converters.
- * Does not touch code fences or inline code — each converter handles those differently.
- */
-function _applyProseRules(text: string): string {
-  // Convert markdown links [text](url) -> text (url)
-  text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1 ($2)');
+const SITE_URL = 'https://docodethatmatters.com';
 
-  // Convert headings (## Heading -> Heading)
-  text = text.replace(/^#{1,6}\s+/gm, '');
+function _absolutize(url: string): string {
+  if (!url.startsWith('/')) return url;
+  const last = url.split('/').pop() ?? '';
+  // Static assets (have an extension) serve without trailing slash; pages with it
+  if (/\.[a-z0-9]+$/i.test(last.split(/[?#]/)[0])) return SITE_URL + url;
+  return SITE_URL + (url.endsWith('/') ? url : url + '/');
+}
+
+/**
+ * Extract fenced code blocks (including fences indented inside list items)
+ * and inline code spans into placeholders so prose regexes never touch code.
+ */
+function _extractCode(body: string): { text: string; fences: string[]; inlines: string[] } {
+  const fences: string[] = [];
+  const inlines: string[] = [];
+  let text = body.replace(/^[ \t]*```[^\n]*\n[\s\S]*?\n[ \t]*```[ \t]*$/gm, (m) => {
+    fences.push(m);
+    return `\u0000F${fences.length - 1}\u0000`;
+  });
+  text = text.replace(/`[^`\n]+`/g, (m) => {
+    inlines.push(m);
+    return `\u0000I${inlines.length - 1}\u0000`;
+  });
+  return { text, fences, inlines };
+}
+
+type CodeMode = 'keep' | 'content' | 'remove';
+
+function _restoreCode(
+  text: string,
+  code: { fences: string[]; inlines: string[] },
+  fenceMode: CodeMode,
+  inlineMode: CodeMode
+): string {
+  text = text.replace(/\u0000F(\d+)\u0000/g, (_m, i) => {
+    const raw = code.fences[Number(i)];
+    if (fenceMode === 'keep') return raw;
+    if (fenceMode === 'remove') return '';
+    return raw.replace(/^[ \t]*```[^\n]*\n/, '').replace(/\n[ \t]*```[ \t]*$/, '');
+  });
+  text = text.replace(/\u0000I(\d+)\u0000/g, (_m, i) => {
+    const raw = code.inlines[Number(i)];
+    if (inlineMode === 'keep') return raw;
+    if (inlineMode === 'remove') return '';
+    return raw.slice(1, -1);
+  });
+  return text;
+}
+
+/**
+ * Strip raw HTML that leaks through from markdown sources: script/style/svg
+ * blocks, comments, <a> unwrapped to "text (url)", <img> to "Image: alt (url)",
+ * <br> to newline, remaining tags removed, common entities decoded.
+ */
+function _applyHtmlRules(text: string): string {
+  text = text.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+  text = text.replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi, '');
+  text = text.replace(/<!--[\s\S]*?-->/g, '');
+  text = text.replace(/<img\b[^>]*?>/gi, (tag) => {
+    const src = tag.match(/\bsrc="([^"]*)"/i)?.[1] ?? '';
+    if (!src) return '';
+    const alt = tag.match(/\balt="([^"]*)"/i)?.[1]?.trim() ?? '';
+    const url = _absolutize(src);
+    return alt ? `Image: ${alt} (${url})` : `Image: ${url}`;
+  });
+  text = text.replace(/<a\b[^>]*?href="([^"]*)"[^>]*?>([\s\S]*?)<\/a>/gi, (_m, href, inner) => {
+    const t = inner.replace(/<[^>]+>/g, '').trim();
+    const url = _absolutize(href);
+    return t ? `${t} (${url})` : url;
+  });
+  text = text.replace(/<br\s*\/?>/gi, '\n');
+  text = text.replace(/<[^>\n]+>/g, '');
+  text = text
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&');
+  return text;
+}
+
+function _applyProseRules(text: string, keepHeadings = false): string {
+  text = _applyHtmlRules(text);
+
+  // Convert images ![alt](url "title") -> Image: alt (url), before link rule.
+  // Fall back to the filename when alt text is empty.
+  text = text.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g, (_m, alt, url) => {
+    const label = alt.trim() || url.split('/').pop() || url;
+    return `Image: ${label} (${_absolutize(url)})`;
+  });
+
+  // Convert markdown links [text](url) -> text (url), absolutizing internal links
+  text = text.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g, (_m, t, u) => `${t} (${_absolutize(u)})`);
+
+  // Headings: kept for LLM readers, stripped for TTS/plain
+  if (!keepHeadings) {
+    text = text.replace(/^#{1,6}\s+/gm, '');
+  }
 
   // Convert bold/italic (**text**, *text*, __text__, _text_)
   text = text.replace(/(\*\*|__)(.*?)\1/g, '$2');
@@ -29,22 +120,14 @@ function _applyProseRules(text: string): string {
 }
 
 /**
- * Converts a markdown string to plain text.
- * Matches the formatting rules used for index.txt generation.
- * - Fenced code blocks: removed entirely
- * - Inline code: backticks and content removed
+ * Converts a markdown string to plain text (RSS enclosure length).
+ * - Fenced code blocks and inline code: removed entirely
+ * - Raw HTML: stripped; links/images flattened to text (url)
  */
 export function markdownToText(body: string): string {
-  let text = body;
-
-  // Remove code fences (including content)
-  text = text.replace(/^```[\s\S]*?```/gm, '');
-
-  // Remove inline code (strip both backticks and content — not useful for TTS)
-  text = text.replace(/`[^`]+`/g, '');
-
-  text = _applyProseRules(text);
-
+  const code = _extractCode(body);
+  let text = _applyProseRules(code.text);
+  text = _restoreCode(text, code, 'remove', 'remove');
   return text.trim();
 }
 
@@ -55,36 +138,23 @@ export function markdownToText(body: string): string {
  * - All other prose rules identical to markdownToText
  */
 export function markdownToTTSPlainText(body: string): string {
-  let text = body;
-
-  // Remove fenced code blocks entirely (content not useful for TTS)
-  text = text.replace(/^```[\s\S]*?```/gm, '');
-
-  // Strip backticks from inline code but keep the inner text
-  text = text.replace(/`([^`]+)`/g, '$1');
-
-  text = _applyProseRules(text);
-
+  const code = _extractCode(body);
+  let text = _applyProseRules(code.text);
+  text = _restoreCode(text, code, 'remove', 'content');
   return text.trim();
 }
 
 /**
- * Converts a markdown string to human-readable plain text for index.txt.
- * - Fenced code blocks: fence markers removed, code content preserved as-is
- * - Inline code: backticks stripped, text content kept
- * - All other prose rules identical to markdownToText
+ * Converts a markdown string to LLM-optimised clean markdown for index.txt
+ * and llms-full.txt.
+ * - Fenced code blocks and inline code: kept intact (code IS the content)
+ * - Headings: kept with # markers
+ * - Raw HTML: stripped; links/images flattened
  */
 export function markdownToPlainText(body: string): string {
-  let text = body;
-
-  // Strip fenced code block markers but keep the code content
-  text = text.replace(/^```[^\n]*\n([\s\S]*?)```/gm, '$1');
-
-  // Strip backticks from inline code but keep the inner text
-  text = text.replace(/`([^`]+)`/g, '$1');
-
-  text = _applyProseRules(text);
-
+  const code = _extractCode(body);
+  let text = _applyProseRules(code.text, true);
+  text = _restoreCode(text, code, 'keep', 'keep');
   return text.trim();
 }
 

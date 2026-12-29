@@ -1,9 +1,13 @@
+# Opensentry to repurpose android devices
+
+URL: https://docodethatmatters.com/opensentry/ | Date: 2026-04-09
+
 TLDR; i have old phones/tablets! Most are Android based.  I took some time to repurpose them into something useful.  I collect useful sensor data such as accelmotor, magnometor, light levels, camera, microphone, wifi data, 
 
-Quick Start
+## Quick Start
 
-How does it work
+## How does it work
 
-Configuring 
+## Configuring 
 
-Conclusion
+## Conclusion

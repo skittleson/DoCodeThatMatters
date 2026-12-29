@@ -1,6 +1,6 @@
 AI;DR: I wrote the first draft, AI helped me edit and rewrite it, and I made the final pass. The rules, setups, and talks are my own.
 
-Secondary note: From HN, I know you don't like AI written content so I've reworked most of this post to be written in my own words. The slide decks are the most interesting, LLMs were used to add context. I'm making those available as downloads for first talk (/downloads/home-automation-talk-1.pdf) and then second talk (/downloads/home-automation-talk-2.pdf).    
+Secondary note: From HN, I know you don't like AI written content so I've reworked most of this post to be written in my own words. The slide decks are the most interesting, LLMs were used to add context. I'm making those available as downloads for first talk (https://docodethatmatters.com/downloads/home-automation-talk-1.pdf) and then second talk (https://docodethatmatters.com/downloads/home-automation-talk-2.pdf).    
 
 TLDR; Every core smart device in my house does not depend on a vendor's server. If the internet goes down, everything works (downgraded experience perhaps).  It has been my rule for 10 years and it has been challenging to follow. I've given two talks about it.  Check out each slide by slide.
 
@@ -28,192 +28,192 @@ Added after year five, once more people lived in the house:
 10. Devices talk pub/sub over MQTT instead of point to point.
 11. No batteries unless they last a year or more between changes. 
 
-I get asked about the the Tasmota sprinkler controller (/automate-sprinkler-with-tasmota/) the most as well as the garage door setup. Both have been running for years with no real changes. 
+I get asked about the the Tasmota sprinkler controller (https://docodethatmatters.com/automate-sprinkler-with-tasmota/) the most as well as the garage door setup. Both have been running for years with no real changes. 
 
 Talk One: Home Automation
 
-!Home Automation, for fun and convenience (/images/home-automation/t1-01.webp "Title slide: Home Automation, for fun and convenience")
+Image: Home Automation, for fun and convenience (https://docodethatmatters.com/images/home-automation/t1-01.webp)
 
 Nobody needs any of this. I like building things that just work in the background. Each automation is a small puzzle.  Its a hobby.
 
-!Connected Everything collage of icons (/images/home-automation/t1-02.webp "Connected Everything: the modern everything-is-online mess")
+Image: Connected Everything collage of icons (https://docodethatmatters.com/images/home-automation/t1-02.webp)
 Everything seems to want to reach out to the cloud. Laptops, phones, etc make sense. However my thermostats and locks... smart devices need to be questioned since they could be critical useful in your home.  They may go out of business so be mindful what your signing up.
 
-!Nest thermostat, Amazon smart plug, and Yale smart lock keypad (/images/home-automation/t1-03.webp "The retail starting point: Nest, an Amazon smart plug, and a Yale lock")
+Image: Nest thermostat, Amazon smart plug, and Yale smart lock keypad (https://docodethatmatters.com/images/home-automation/t1-03.webp)
 
 Many start start with these devices: thermostat, smart plug, smart lock. Each can have its own account and app.  Usually people will try to combine devices into the same ecosystem when possible.
 
-!Privacy, Integration/Flexibility, and Cost triangle (/images/home-automation/t1-04.webp "Privacy, Integration and Flexibility, Cost: pick your tradeoffs")
+Image: Privacy, Integration/Flexibility, and Cost triangle (https://docodethatmatters.com/images/home-automation/t1-04.webp)
 
 Know this triangle: cloud cam is cheap and easy but in exchange for costs you privacy. A smart plug I flash myself takes longer to set up, but I can hook it into anything. Figure out where a device lands before buying it.
 
-!A light switch taped on with a note reading Leave Switch On, This is BAD (/images/home-automation/t1-05.webp "This is bad: a switch taped in the on position so automation can take over")
+Image: A light switch taped on with a note reading Leave Switch On, This is BAD (https://docodethatmatters.com/images/home-automation/t1-05.webp)
 
 This is bad behavior. Don't tape switches to the on position.
 
-!Wemo Wi-Fi Light Switch retail box (/images/home-automation/t1-06.webp "A Wemo Wi-Fi light switch, the in-wall alternative to a taped switch")
+Image: Wemo Wi-Fi Light Switch retail box (https://docodethatmatters.com/images/home-automation/t1-06.webp)
 
 The better fix is an in-wall Wi-Fi switch. It still works like a normal switch and I can automate it. More work to install than a smart plug. Nobody has to change their habits.
 
-!No Internet, No Problem: scissors cutting an ethernet cable (/images/home-automation/t1-07.webp "No internet, no problem")
+Image: No Internet, No Problem: scissors cutting an ethernet cable (https://docodethatmatters.com/images/home-automation/t1-07.webp)
 
 Rule one: if the internet goes down, my lights still turn on.
 
-!Must Be Agile: sticky notes on a planning board (/images/home-automation/t1-08.webp "Must be agile")
+Image: Must Be Agile: sticky notes on a planning board (https://docodethatmatters.com/images/home-automation/t1-08.webp)
 
 Being agile means willing to understand that changes will come that you must in your system.
 
-!Node-RED flow for Garage Cool Off logic (/images/home-automation/t1-09.webp "Garage Cool Off flow: checks if the door is closed before running the fan")
+Image: Node-RED flow for Garage Cool Off logic (https://docodethatmatters.com/images/home-automation/t1-09.webp)
 
 A small workflow to keep my garage cool in the summer time. I've had to change it multiple times.
 
-!Node-RED garage sensor flow feeding Grafana, plus an Opens counter and On Status chart (/images/home-automation/t1-10.webp "Garage door sensor state feeding Grafana, with an opens-count and on-status history")
+Image: Node-RED garage sensor flow feeding Grafana, plus an Opens counter and On Status chart (https://docodethatmatters.com/images/home-automation/t1-10.webp)
 
 I have a reed switch wired up to the tasmota esp32 that controls the garage door with global state.  I use grafana to monitor the state changes.  I want to know if the garage door was left open so i could get message to me that its been open for too long. 
 
-!Node-RED scheduled injects feeding a Garden Water Pump node (/images/home-automation/t1-11.webp "Check automations: four scheduled triggers feeding the garden water pump")
+Image: Node-RED scheduled injects feeding a Garden Water Pump node (https://docodethatmatters.com/images/home-automation/t1-11.webp)
 
 Scheduled triggers on a single pump. Be careful here, automations fighting over one device can happen and has caused me problems. Make it a habit to check every so often.
 
-!Captain Jack Sparrow meme: The Rules, more of what you'd call guidelines than actual rules (/images/home-automation/t1-12.webp "The Rules: more of what you'd call guidelines than actual rules")
+Image: Captain Jack Sparrow meme: The Rules, more of what you'd call guidelines than actual rules (https://docodethatmatters.com/images/home-automation/t1-12.webp)
 
 Broken many of these rules so now i refer to them as guidelines!
 
-!Node-RED logo, a Phillips Hue IFTTT-style applet, and an Alexa routine editor (/images/home-automation/t1-13.webp "Node-RED, a community applet for blinking Hue lights on low phone battery, and an Alexa routine")
+Image: Node-RED logo, a Phillips Hue IFTTT-style applet, and an Alexa routine editor (https://docodethatmatters.com/images/home-automation/t1-13.webp)
 
 Three ways to do "event in, action out." Node-RED is my main tool. Alexa routines and IFTTT-style applets cover the stuff I don't want to build myself.
 
-!MQTT publish/subscribe diagram with a temperature sensor, broker, and two subscribers (/images/home-automation/t1-14.webp "MQTT: one publisher, one broker, two subscribers getting the same message")
+Image: MQTT publish/subscribe diagram with a temperature sensor, broker, and two subscribers (https://docodethatmatters.com/images/home-automation/t1-14.webp)
 
-MQTT keeps things decoupled as a pub sub event system. The temperature sensor publishes and doesn't care who's listening. So a phone and a backend can both subscribe without the sensor doing anything extra. The sprinkler controller in the Tasmota post (/automate-sprinkler-with-tasmota/) works the same way.
+MQTT keeps things decoupled as a pub sub event system. The temperature sensor publishes and doesn't care who's listening. So a phone and a backend can both subscribe without the sensor doing anything extra. The sprinkler controller in the Tasmota post (https://docodethatmatters.com/automate-sprinkler-with-tasmota/) works the same way.
 
-!Sonoff Mini Wi-Fi DIY smart switch and a Node-RED fireplace flow (/images/home-automation/t1-15.webp "A Sonoff Mini wired into the fireplace, controlled from a UI node and an Alexa trigger")
+Image: Sonoff Mini Wi-Fi DIY smart switch and a Node-RED fireplace flow (https://docodethatmatters.com/images/home-automation/t1-15.webp)
 
 A Sonoff Mini fits inside the fireplace wiring, and the dashboard or Alexa can flip it. A fake fire you can turn on by voice is a good party trick.
 
-!Sprinkler controller wiring, a 3D PCB render, the Tasmota web UI, scheduled nodes, and a bare PCB layout (/images/home-automation/t1-16.webp "The sprinkler build end to end: enclosure wiring, PCB design, Tasmota UI, schedule flow, and the bare board")
+Image: Sprinkler controller wiring, a 3D PCB render, the Tasmota web UI, scheduled nodes, and a bare PCB layout (https://docodethatmatters.com/images/home-automation/t1-16.webp)
 
-The whole sprinkler build: the relay and ESP module in the enclosure, the 3D board render, the Tasmota UI with BME280 sensor readings, the Node-RED schedule feeding the pump, and the finished PCB layout. The sprinkler post (/automate-sprinkler-with-tasmota/) has the full writeup, including why I picked Tasmota over custom firmware. It's a bit hacky but I love it :D
+The whole sprinkler build: the relay and ESP module in the enclosure, the 3D board render, the Tasmota UI with BME280 sensor readings, the Node-RED schedule feeding the pump, and the finished PCB layout. The sprinkler post (https://docodethatmatters.com/automate-sprinkler-with-tasmota/) has the full writeup, including why I picked Tasmota over custom firmware. It's a bit hacky but I love it :D
 
-!The Rules Guidelines Recap bullet list (/images/home-automation/t1-17.webp "The rules, guidelines, recap: don't swap the new way in before the old way is gone, no internet no problem, must be agile, check automations, exceptions must be exceptional")
+Image: The Rules Guidelines Recap bullet list (https://docodethatmatters.com/images/home-automation/t1-17.webp)
 
 Talk one in five lines. The one I break most is the first, don't introduce a new way while removing the old one, and I regret it every time. The last one stops me from breaking the others for no good reason. "I was in a hurry" doesn't count.
 
-!Memorable Home Automations bullet list (/images/home-automation/t1-18.webp "A grab bag: heart-rate light blinking, fireplace sim, rain-skip watering, phone-presence garage, AWS services, 3D printer status lights")
+Image: Memorable Home Automations bullet list (https://docodethatmatters.com/images/home-automation/t1-18.webp)
 
-!Questions? Feedback! (/images/home-automation/t1-19.webp "Closing slide for talk one: Questions? Feedback!")
+Image: Questions? Feedback! (https://docodethatmatters.com/images/home-automation/t1-19.webp)
 
 That was talk one. Most of the "memorable automations" later broke in some new way or got replaced, so there's a sequel.
 
 Talk Two: Home Automation, The Sequel
 
-!Home Automation, The Sequel (/images/home-automation/t2-01.webp "Title slide for the follow-up talk: Home Automation, The Sequel")
+Image: Home Automation, The Sequel (https://docodethatmatters.com/images/home-automation/t2-01.webp)
 
 Enough time passed between the talks that I had a new list of problems.
 
-!Meme: When robots take over the world, Marvin the android saying he could calculate your chance of survival but you won't like it (/images/home-automation/t2-02.webp "When robots take over the world: a nod to how much more is now automated")
+Image: Meme: When robots take over the world, Marvin the android saying he could calculate your chance of survival but you won't like it (https://docodethatmatters.com/images/home-automation/t2-02.webp)
 
 More devices means more decisions made without me. It's a little unsettling but mostly harmless.
 
-!Recap section divider (/images/home-automation/t2-03.webp "Recap")
+Image: Recap section divider (https://docodethatmatters.com/images/home-automation/t2-03.webp)
 
-!Connected Everything collage, reused from talk one (/images/home-automation/t2-04.webp "The same Connected Everything slide from talk one, as the recap anchor")
+Image: Connected Everything collage, reused from talk one (https://docodethatmatters.com/images/home-automation/t2-04.webp)
 
-!A printer-pickup note taped to a pole, a Samsung fridge showing a certificate warning, and a Camp Chef grill WiFi controller (/images/home-automation/t2-05.webp "IoT in the wild: a handwritten printer note, a fridge throwing a cert error, a smart grill controller")
+Image: A printer-pickup note taped to a pole, a Samsung fridge showing a certificate warning, and a Camp Chef grill WiFi controller (https://docodethatmatters.com/images/home-automation/t2-05.webp)
 
 Everyone else is dealing with this too from what I can see.
 
-!The Rules bullet list recap (/images/home-automation/t2-06.webp "The Rules, restated: keep existing functionality, IoT must work without internet, be flexible, review periodically, exceptions must be exceptional")
+Image: The Rules bullet list recap (https://docodethatmatters.com/images/home-automation/t2-06.webp)
 
 The same rules from talk one (worded a bit tighter).
 
-!What has changed? That's why I'm here today (/images/home-automation/t2-07.webp "What has changed? That's why I'm here today")
+Image: What has changed? That's why I'm here today (https://docodethatmatters.com/images/home-automation/t2-07.webp)
 
 The rules stayed the same but more were added.
 
-!Einstein quote: We cannot solve our problems with the same thinking we used when we created them (/images/home-automation/t2-08.webp "We cannot solve our problems with the same thinking we used when we created them")
+Image: Einstein quote: We cannot solve our problems with the same thinking we used when we created them (https://docodethatmatters.com/images/home-automation/t2-08.webp)
 
 My setup assumed one person lived in the house.
 
-!Some of those problems: more foot traffic, more keys needed, longer absences, water flooding (/images/home-automation/t2-09.webp "Some of those problems: more foot traffic, more people needing keys, longer trips away, and a water flooding scare")
+Image: Some of those problems: more foot traffic, more keys needed, longer absences, water flooding (https://docodethatmatters.com/images/home-automation/t2-09.webp)
 
 More people meant traffic pattern differences and additional access keys.  Also, I would be longer away. So I needed two additional systems water flooding detection and presence detection.
 
-!Captain Jack Sparrow meme again: The Extended Rules, still guidelines (/images/home-automation/t2-10.webp "The Extended Rules: still guidelines")
+Image: Captain Jack Sparrow meme again: The Extended Rules, still guidelines (https://docodethatmatters.com/images/home-automation/t2-10.webp)
 
 Same joke, new rules.
 
-!The Extended Rules bullet list (/images/home-automation/t2-11.webp "The extended rules: APIs with logs, central config, multiple interaction methods, routines, pub/sub, battery-life minimums")
+Image: The Extended Rules bullet list (https://docodethatmatters.com/images/home-automation/t2-11.webp)
 
 These are rules 6 to 11 at the top of the post.
 
-!Examples section divider (/images/home-automation/t2-12.webp "Examples")
+Image: Examples section divider (https://docodethatmatters.com/images/home-automation/t2-12.webp)
 
 Now the builds!
 
-!A DIY motorized outdoor rig, a UV grow light over plant leaves, and a purple UV strip under cabinets (/images/home-automation/t2-13.webp "New builds: a motorized outdoor device, a plant grow light, and a closet UV sanitizing light")
+Image: A DIY motorized outdoor rig, a UV grow light over plant leaves, and a purple UV strip under cabinets (https://docodethatmatters.com/images/home-automation/t2-13.webp)
 
 A motor and PVC pipe rig for outdoor lighting, a UV grow light clipped to a houseplant, and a UV strip under the cabinets for sanitizing.
 
-!Sprinkler build collage, reused from talk one (/images/home-automation/t2-14.webp "The sprinkler build again, still running the same way years later")
-!A wall-mounted presence sensor, a robot vacuum on carpet, and an AirGradient air quality sensor kit with dashboard (/images/home-automation/t2-15.webp "New sensors: a wall-mounted presence unit, a robot vacuum, and a DIY AirGradient air quality kit")
+Image: Sprinkler build collage, reused from talk one (https://docodethatmatters.com/images/home-automation/t2-14.webp)
+Image: A wall-mounted presence sensor, a robot vacuum on carpet, and an AirGradient air quality sensor kit with dashboard (https://docodethatmatters.com/images/home-automation/t2-15.webp)
 
 Random automations with a water pump, AirGradient kit, and robot vacuum.
 
-!Wall-mounted tablet dashboard next to a Nest thermostat set to 80 (/images/home-automation/t2-16.webp "The wall dashboard: garage, locks, lights, all on one screen next to the thermostat")
+Image: Wall-mounted tablet dashboard next to a Nest thermostat set to 80 (https://docodethatmatters.com/images/home-automation/t2-16.webp)
 
 This dashboard replaced more apps than anything else: garage door, side door unlock, front lock, all lights on or off, brightness, a coffee bar color picker, and warm-to-cool for the living room. It's one cheap tablet next to the thermostat. No one needs an app. Its a physical device everyone can go to if needed.
 
-!A large wall-mounted TV with warm backlighting glowing against the wall (/images/home-automation/t2-17.webp "Bias lighting behind the TV, automated to match whatever's on screen")
+Image: A large wall-mounted TV with warm backlighting glowing against the wall (https://docodethatmatters.com/images/home-automation/t2-17.webp)
 
 The lights behind the TV run through the same system instead of their own remote. These lights turn on when the TV comes on. Shuts off at smart times as well.
 
-!A Schlage deadbolt with a physical key and a black touchscreen smart lock with multiple unlock methods (/images/home-automation/t2-18.webp "Two generations of smart lock: a retrofit deadbolt and a full touchscreen keypad lock")
+Image: A Schlage deadbolt with a physical key and a black touchscreen smart lock with multiple unlock methods (https://docodethatmatters.com/images/home-automation/t2-18.webp)
 
 I do recommend smart locks when you need to have access controls in places other than just keys.
 
-!Hardware section divider (/images/home-automation/t2-19.webp "Hardware")
+Image: Hardware section divider (https://docodethatmatters.com/images/home-automation/t2-19.webp)
 
 Check out the parts at the end of this post to see what I have used.
 
-!ESP32 D1 mini board, a dual-outlet smart plug, and a Raspberry Pi 4 (/images/home-automation/t2-20.webp "Core compute: an ESP32 D1 mini, a smart plug, and a Raspberry Pi 4")
+Image: ESP32 D1 mini board, a dual-outlet smart plug, and a Raspberry Pi 4 (https://docodethatmatters.com/images/home-automation/t2-20.webp)
 
 The ESP32 D1 mini handles anything custom (it's cheap). I've been able to find smart plugs I can flash with Tasmota. The Raspberry Pi 2 B runs Node-RED and Grafana.
 
-!A 100ft RGB LED strip kit, a tray of TO-220 power transistors, and relay modules with header pins (/images/home-automation/t2-21.webp "LED strips, power transistors, and relay modules for anything that needs switching")
+Image: A 100ft RGB LED strip kit, a tray of TO-220 power transistors, and relay modules with header pins (https://docodethatmatters.com/images/home-automation/t2-21.webp)
 
 LED strips for ambient lighting, power transistors for higher-current loads, and small relay modules so a microcontroller can switch mains voltage safely.
 
-!A resistor kit, a DIY wire and cable color kit, and an electrolytic capacitor kit (/images/home-automation/t2-22.webp "The passive components drawer: resistors, color-coded wire, and capacitors")
+Image: A resistor kit, a DIY wire and cable color kit, and an electrolytic capacitor kit (https://docodethatmatters.com/images/home-automation/t2-22.webp)
 
 The rest of the bin: a resistor assortment, color-coded wire so I can trace a circuit later, and a capacitor kit for smoothing and timing.
 
-!Software bullet list: NodeRed, Grafana, Tasmota, Telegram, Python, Javascript, Vendor specific Apps (/images/home-automation/t2-23.webp "The software stack: Node-RED, Grafana, Tasmota, Telegram, Python, JavaScript, and whatever vendor app I can't avoid")
+Image: Software bullet list: NodeRed, Grafana, Tasmota, Telegram, Python, Javascript, Vendor specific Apps (https://docodethatmatters.com/images/home-automation/t2-23.webp)
 
 Node-RED for the logic, Grafana to see what's happening, Tasmota on anything I flash, Telegram for notifications, and Python or JavaScript for glue code that doesn't fit in a flow.
 
-!Node-RED flow for the Garage tab with sensors, Tasmota topics, Telegram notifications, and light counters (/images/home-automation/t2-24.webp "The current garage flow: sensors, Tasmota commands, Telegram alerts, and a light-on counter")
+Image: Node-RED flow for the Garage tab with sensors, Tasmota topics, Telegram notifications, and light counters (https://docodethatmatters.com/images/home-automation/t2-24.webp)
 
 My Garage flow today. It's crazy but it works and gets changed often.
 
-!Grafana dashboard grid with humidity, temp, dew point, pressure, gas, air quality, energy, opens, and on-status panels (/images/home-automation/t2-25.webp "The full Grafana dashboard: climate, energy, and device activity all on one screen")
+Image: Grafana dashboard grid with humidity, temp, dew point, pressure, gas, air quality, energy, opens, and on-status panels (https://docodethatmatters.com/images/home-automation/t2-25.webp)
 
 This is the "is everything okay" dashboard: humidity, temperature, dew point, pressure and gas on one side, and energy use, door opens and on-status history on the other. I built it because I got tired of guessing.
 
-!UX section divider (/images/home-automation/t2-26.webp "UX")
+Image: UX section divider (https://docodethatmatters.com/images/home-automation/t2-26.webp)
 
 Dashboards and Grafana panels work for me. Everyone else in the house just wants the light on.
 
-!Close-up of the wall dashboard status screen, a sheet of NFC tags with a QR code, and an Echo Dot (/images/home-automation/t2-27.webp "Interaction methods: the wall dashboard up close, NFC tags and a QR code, and an Echo Dot")
+Image: Close-up of the wall dashboard status screen, a sheet of NFC tags with a QR code, and an Echo Dot (https://docodethatmatters.com/images/home-automation/t2-27.webp)
 
 The "more than one way in" rule in hardware: the wall tablet for whoever is standing there, NFC tags and a QR code to tap, and an Echo Dot for anyone who would rather talk to the house.
 
-!Tools section divider (/images/home-automation/t2-28.webp "Tools")
+Image: Tools section divider (https://docodethatmatters.com/images/home-automation/t2-28.webp)
 
 The tools I build and debug all of this with.
 
-!A soldering iron and stand, a 3D printer mid-print, a digital multimeter, and a precision screwdriver kit (/images/home-automation/t2-29.webp "The workbench: a soldering iron, a 3D printer, a multimeter, and a screwdriver kit")
-!Questions? Feedback! (/images/home-automation/t2-30.webp "Closing slide for talk two: Questions? Feedback!")
+Image: A soldering iron and stand, a 3D printer mid-print, a digital multimeter, and a precision screwdriver kit (https://docodethatmatters.com/images/home-automation/t2-29.webp)
+Image: Questions? Feedback! (https://docodethatmatters.com/images/home-automation/t2-30.webp)
 
 That's both talks five years apart. The rules barely changed, just extended. The list of problems kept growing.
 
@@ -262,7 +262,7 @@ Internet connectivity has real cases that are obvious, such as a meat thermomete
 
 Devices I've used
 
-<small>(This section has Amazon affiliate links. If you buy through them, I may earn a small commission at no extra cost to you.)</small>
+(This section has Amazon affiliate links. If you buy through them, I may earn a small commission at no extra cost to you.)
 
 These are the parts from my home automation builds, grouped by project.
 

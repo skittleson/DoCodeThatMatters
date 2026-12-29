@@ -4,13 +4,16 @@ Pitch, RPM, amps, pack voltage and temps, straight to a CSV file at about 200 Hz
 
 This is part 1 of building a small device I can mount on the board itself so I can look down at the stats while riding.
 
-!Onewheel Pint S on a wood-chip path at golden hour (/images/onewheel-golden-hour.jpg)
+Image: Onewheel Pint S on a wood-chip path at golden hour (https://docodethatmatters.com/images/onewheel-golden-hour.jpg)
 
 What the board exposes
 
 The board talks plain BLE GATT with about 30 characteristics, mostly 2-byte big-endian values, under one primary service with a UUID that has been stable since version 1 (thank you online forums!).
 
-!The same board in flat afternoon light before the session got started (/images/onewheel-daytime.jpg)
+Image: The same board in flat afternoon light before the session got started (https://docodethatmatters.com/images/onewheel-daytime.jpg)
+
+
+
 Every characteristic shares that base. Only the 4-digit prefix changes. Here is the useful subset:
 
 | Prefix | Signal | Notes |
@@ -35,6 +38,9 @@ Starting with the XR (and continuing on Pint / Pint X / GT), Future Motion added
 3. Miss it and the board locks down live data.
 
 The XR algorithm is open-sourced (the gemurf Go project, ~150 lines):
+
+
+
 Where checksum is the XOR of the 19 preceding bytes. It's deterministic, with no per-session key involved.
 
 The Pint changed this. The response algorithm is different, and Future Motion tightened it. There are working implementations floating around, mostly Java (pOnewheel) and a few Go ports. I never found a Python version I was happy with.
@@ -45,8 +51,17 @@ My first assumption was that I'd have to reverse the Pint handshake the way peop
 Capturing the unlock
 
 Android has a built-in Bluetooth packet logger, which does most of the work:
+
+
+
 Toggle BT off/on, open the Onewheel app, let it connect and unlock, then pull the log:
+
+
+
 Open it in Wireshark and filter on the two GATT handles for f3fe and f3ff:
+
+
+
 I burned a while here filtering on the wrong handle before I matched the UUIDs up to the right ATT handles. Wireshark shows you handles, not the pretty f3fe/f3ff names. Once the filter was right, you get a 20-byte Handle Value Notification (the challenge), then within a second a 20-byte Write Request back. That write is the token.
 
 What surprised me was that the response didn't change. I captured a second session from a different central, my laptop instead of my phone. Different device, different connection, a fresh challenge. Same 20 bytes going back. The response isn't computed per session at all. It's a static signature bound to the board, and the app just re-sends it every time it connects.
@@ -54,10 +69,16 @@ What surprised me was that the response didn't change. I captured a second sessi
 Replaying it from Python
 
 With bleak (the standard Python BLE library on Linux/BlueZ), the unlock is three lines:
+
+
+
 Notifications start flowing within a second. I captured 4,738 events over 23 seconds at about 200 Hz on the primary channel, pitch through temp.
 The code
 
 Everything lives in onewheel-py (https://github.com/skittleson/onewheel-py). Python 3.10+, bleak, runs on any Linux with BlueZ ≥ 5.50.
+
+
+
 The unlock token and board MAC live in a .env file (gitignored). Nothing board-specific is committed.
 What this gets you
 

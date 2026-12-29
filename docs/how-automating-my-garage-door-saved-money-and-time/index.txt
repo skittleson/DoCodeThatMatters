@@ -1,5 +1,9 @@
+# Automating My Garage Door to Save Money and Time
+
+URL: https://docodethatmatters.com/how-automating-my-garage-door-saved-money-and-time/ | Date: 2021-01-01
+
 Today I'm going to show how automating a garage door can save money and time.
 
 In less than a few hours, this guide will show a simple step-by-step device that can be made to control a garage door.
 
-Quick intro
+## Quick intro

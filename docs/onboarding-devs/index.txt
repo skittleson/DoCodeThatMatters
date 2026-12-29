@@ -1,6 +1,10 @@
+# Effective Onboarding for New Engineers
+
+URL: https://docodethatmatters.com/onboarding-devs/ | Date: 2022-07-05
+
 Onboarding new engineers on a project can be a time-consuming process. However, by implementing a structured approach, the transition can be made smoother.
 
-An effective onboarding strategy includes:
+## An effective onboarding strategy includes:
 
 - Providing a comprehensive overview of the project's architecture and making relevant documentation easily accessible.
 - Assigning tasks or tickets that focus on the implementation of business logic, giving the new engineer a clear understanding of the project's objectives.

@@ -16,6 +16,9 @@ I ordered this wifi dual water pump (WD-01ADE, no longer sold on Amazon) from Am
 | Wifi dual water pump (WD-01ADE) | Flushes the condensate line on a schedule | No longer sold on Amazon |
 
 Flashed it with Tasmotizer (https://github.com/tasmota/tasmotizer/releases). Send the wifi configuration then grab the IP address.  Make sure to set the template defined in the guide at this point in Configuration > Configure Other.
+
+
+
 In order to monitor the pump activations, a counter was added.  This is useful to keep track of the amount water/vinegar mixture is left in the reservoir. This needs to be done after the template was set by going to:
 
 Configuration > Configure Template > GPIO16 to Counter with counter drop down selected as 1. The value is stored even after a reboot!
@@ -24,7 +27,7 @@ Set up a Water Reservoir
 
 Take a vinegar plastic bottle and poked a hole in it about the size of the fitting.  After that, hot glue in one of the fittings the came from the water pump supplies.  Be sure to poke a hole in the top so air can enter the bottle.
 
-!Plastic bottle fitting (/images/plasticBottleHotGlueWaterRes.jpg)
+Image: Plastic bottle fitting (https://docodethatmatters.com/images/plasticBottleHotGlueWaterRes.jpg)
 
 Tasmota Rules
 
@@ -48,12 +51,9 @@ Timezone -8
 
 PowerOnState 0
 All of it together:
-
-<script src="https://gist.github.com/skittleson/f6fb022cffb9d296b387681b551a13fd.js"></script>
-
 Final results for the web ui
 
-!Tasmota WebUI (/images/waterPumpTasmotaScreenshot.png)
+Image: Tasmota WebUI (https://docodethatmatters.com/images/waterPumpTasmotaScreenshot.png)
 MQTT Sensor topic
 
 tele/tasmota_XXXXX/SENSOR = {"Time":"2021-12-31T09:39:59","COUNTER":{"C1":3}}

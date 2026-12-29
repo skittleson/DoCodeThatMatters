@@ -4,9 +4,9 @@ TLDR; Out of 8,809 Sony photos in my Immich library, only one burst was steady e
 
 This is a web version (https://skittleson.github.io/burst-superres/) that can be used, but it runs in the browser. The desktop app is preferred and optimized for it.
 
-Sony A6000/A6400 series: Part 1: Modernization (/hacking-sony-a6000-for-modernization/) · Part 2: More Hacks (/hacking-sony-a6000-more/) · Part 3: Tethered Raspberry Pi (/sony-camera-part3/) · Research & Community Resources (/sony-a6000-a6400-research/) · Burst Super-Res (this post)
+Sony A6000/A6400 series: Part 1: Modernization (https://docodethatmatters.com/hacking-sony-a6000-for-modernization/) · Part 2: More Hacks (https://docodethatmatters.com/hacking-sony-a6000-more/) · Part 3: Tethered Raspberry Pi (https://docodethatmatters.com/sony-camera-part3/) · Research & Community Resources (https://docodethatmatters.com/sony-a6000-a6400-research/) · Burst Super-Res (this post)
 
-!Burst Super-Res merging a real 8-shot Sony A6000 burst, with the before/after slider (/images/burst-superres/app-real-burst.webp "A real 8-shot A6000 burst. Left of the slider: one photo upscaled 2x. Right: the mean of all 8.")
+Image: Burst Super-Res merging a real 8-shot Sony A6000 burst, with the before/after slider (https://docodethatmatters.com/images/burst-superres/app-real-burst.webp)
 
 What it is
 
@@ -14,11 +14,11 @@ Drop in a burst of photos of the same still scene. The app lines them up to a fr
 
 There is no AI in the processing. Every output pixel comes from pixels the camera recorded, averaged after alignment. AI upscalers invent detail that looks plausible. This only uses detail that is really there... which is also why the gain is small.
 
-Expect less noise and cleaner fine edges. Do not expect 4x the detail. That's why the app never shows a megapixel number. On simulated bursts with a known answer the gain over one upscaled photo was +0.7 to +1.3 dB <abbr title="Peak Signal-to-Noise Ratio: how close an image is to a reference, in decibels. Higher is better.">PSNR</abbr>. Real but modest.
+Expect less noise and cleaner fine edges. Do not expect 4x the detail. That's why the app never shows a megapixel number. On simulated bursts with a known answer the gain over one upscaled photo was +0.7 to +1.3 dB PSNR. Real but modest.
 
 Why build it
 
-Part 1 of the Sony series (/hacking-sony-a6000-for-modernization/) has a super-resolution trick. Shoot 4 photos, upscale each 200%, align them, blend two at 50%, then blend the two results. On paper that's (24.3 x 2) x 2 = 97.2 MP. In practice it looked more like 48.6 MP.
+Part 1 of the Sony series (https://docodethatmatters.com/hacking-sony-a6000-for-modernization/) has a super-resolution trick. Shoot 4 photos, upscale each 200%, align them, blend two at 50%, then blend the two results. On paper that's (24.3 x 2) x 2 = 97.2 MP. In practice it looked more like 48.6 MP.
 
 Q: Why not just use the script? A: Nobody wants to set up a Python environment to merge four photos. A download is easier.
 
@@ -44,7 +44,7 @@ The pairwise 50/50 blend from Part 1 is a plain average with extra rounding. For
 
 So the default is a per-pixel mean (or median) over all aligned photos. The weights are exact for any count. Pairwise is still in the app if you want to compare.
 
-The bigger change was alignment. The Python version (v0) matched <abbr title="Scale-Invariant Feature Transform: finds distinctive points in each photo and matches them between photos.">SIFT</abbr> features and fit a homography. v0.1 uses sub-pixel registration instead. It builds an image pyramid, runs Lucas-Kanade (https://en.wikipedia.org/wiki/Lucas%E2%80%93Kanade_method) on tiles, then fits an affine warp through the tile shifts. On simulated bursts it lands within 0.03 px, even rotated 0.5 degrees.
+The bigger change was alignment. The Python version (v0) matched SIFT features and fit a homography. v0.1 uses sub-pixel registration instead. It builds an image pyramid, runs Lucas-Kanade (https://en.wikipedia.org/wiki/Lucas%E2%80%93Kanade_method) on tiles, then fits an affine warp through the tile shifts. On simulated bursts it lands within 0.03 px, even rotated 0.5 degrees.
 
 Shift-and-add got tried and dropped. It places every input pixel at its exact sub-pixel spot on the 2x grid. On synthetic test patterns with heavy aliasing it beat the mean by 1.0 to 1.7 dB. On real photos it tied the mean. On a detailed canyon crop it was 0.2 to 0.5 dB worse. Out it went.
 
@@ -54,7 +54,7 @@ v0.1 only had simulated bursts to show. So I went looking for real ones in Immic
 
 302 were handheld and more than 10 px off. One was steady. It's a 13-shot A6000 canyon burst (20231228_122526.JPG, 20 mm, f/11, ISO 100), the photo at the top of this post. Even that one had 3 frames that didn't line up well enough for v0.1.
 
-!One photo upscaled 2x next to 5 real photos merged (/images/burst-superres/before-after-real-burst.webp "200% crop: one photo upscaled vs 5 real frames merged. Less noise, fewer JPEG block edges.")
+Image: One photo upscaled 2x next to 5 real photos merged (https://docodethatmatters.com/images/burst-superres/before-after-real-burst.webp)
 
 That's 302 of 348 bursts shot handheld (from someone who wrote a guide on this!). A tool that only works on a tripod is a tool for almost nobody.
 
@@ -70,11 +70,11 @@ Here is how other tools handle it. I checked these before building more.
 
 That last one changed the plan. v0.2 added local alignment. When the global fit is worse than 0.1 px, a grid of 64 px cells gets measured and corrected on top of it. Take a real handheld pair where the camera moved 52 px. The near cactus and the far hills shifted by different amounts. The error went from 4.36 px (a doubled cactus) to 0.06 px. All 8 canyon frames came in at 0.22 px or better.
 
-!The same handheld pair merged with one shift and rotation, and with local alignment (/images/burst-superres/handheld-affine-vs-local.webp "Left: one shift and rotation for the whole photo, 4.36 px off. Right: local alignment, 0.06 px.")
+Image: The same handheld pair merged with one shift and rotation, and with local alignment (https://docodethatmatters.com/images/burst-superres/handheld-affine-vs-local.webp)
 
 v0.2 also added the Lightroom keys and a Good/Soft/Too far off badge per photo. Bad frames get unticked for you. Any 64 px area where something moved (water, leaves, people) is left out of that photo so it doesn't ghost. When a burst is too far gone the app says so.
 
-!The app warning that a soft photo is used and part of it was left out (/images/burst-superres/app-handheld-warning.webp "Two handheld shots 4 s apart, about 370 px of movement. The app uses the photo but says it's soft.")
+Image: The app warning that a soft photo is used and part of it was left out (https://docodethatmatters.com/images/burst-superres/app-handheld-warning.webp)
 
 What the papers said, and what measured better
 
@@ -98,7 +98,7 @@ Brightness matching. Exposure flicker gets measured per photo and colour, then e
 
 RAW (Sony ARW). Wronski's point is that a camera JPEG already threw away the fine aliasing detail super-resolution needs. With 6 or more ARW files, every output pixel is built from the raw sensor samples of all the photos. There's no demosaicing in between. The ARW decoder is written from scratch in JavaScript. It matches LibRaw (https://www.libraw.org/) on all 24.2 million samples of a real A6000 file. In simulations RAW scored 0.9 to 2.5 dB better than the same burst as JPEGs.
 
-!6 camera-style JPEGs merged next to the same 6 RAW files merged from sensor samples (/images/burst-superres/raw-vs-jpeg.webp "Simulated 6-photo burst: merged as camera JPEGs vs merged from RAW sensor samples.")
+Image: 6 camera-style JPEGs merged next to the same 6 RAW files merged from sensor samples (https://docodethatmatters.com/images/burst-superres/raw-vs-jpeg.webp)
 
 I have one real ARW to test with and no real RAW burst. So every RAW quality number above is from simulated bursts.
 
@@ -115,6 +115,9 @@ The latest change spreads alignment and merging over a pool of helper workers. F
 Shipping it
 
 GitHub Actions builds every platform from a tag, plus Linux AppImages. Every release file has a GitHub build attestation (https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations). The checksum file and AppImages are GPG-signed. Check your download with:
+
+
+
 What's left
 
 It has only been tested on Linux. The macOS, Windows and Linux ARM64 builds come out of CI and nobody has launched them yet. Try one and open an issue (https://github.com/skittleson/burst-superres/issues) if it breaks.

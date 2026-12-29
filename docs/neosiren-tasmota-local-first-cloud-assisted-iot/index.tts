@@ -21,11 +21,11 @@ In order to flash this device, soldering onto the PCB will be required. There is
 | RX                       | TX          |
 | 3.3v                     | 3.3v        |
 
-!Soldering points (/images/neo_coolcam-markup.jpg)
+Image: Soldering points (https://docodethatmatters.com/images/neo_coolcam-markup.jpg)
 
 Finalized soldering 
 
-!Wired to flasher (/images/neo_coolcam-wired-to-flasher.jpg)
+Image: Wired to flasher (https://docodethatmatters.com/images/neo_coolcam-wired-to-flasher.jpg)
 
 Flashing Tasmota on the ESP8266 with esptool
 
@@ -37,7 +37,7 @@ Time to flash. Change the port then run this command in the terminal. Doesn't ma
 
 esptool --port COM3 write_flash -fs 1MB -fm dout 0x0 tasmota-sensors.bin
 
-!Flashing Neo Coolcam Multisensor (/images/flashwithEspTool.png)
+Image: Flashing Neo Coolcam Multisensor (https://docodethatmatters.com/images/flashwithEspTool.png)
 
 Alternative, you can use a GUI version Tasmotizer (https://github.com/tasmota/tasmotizer)
 
@@ -60,7 +60,9 @@ Tasmota Console Commands
 | TuyaSend2 113,0                                 | Disable temperature alarm. Do with a rule instead  |
 | TuyaSend2 114,0                                 | Disable humidity alarm. Do with a rule instead     |
 All of this assumes there is a MQTT configured.  The temperature and humidity data wont show unless this is configured.  To undo this, use SetOption66 0. Optional, ensure dpId states were set by running TuyaSend0. Now that everything is hooked up, the data will be polled and reported every so often.  The caveat is not always temperature and humidity.  This must be accounted for later.
-!Tasmota Web UI with Tuya temperature, humidity, and siren led power toggle (/images/finalResultOfTasmotaUi.png)
+
+
+Image: Tasmota Web UI with Tuya temperature, humidity, and siren led power toggle (https://docodethatmatters.com/images/finalResultOfTasmotaUi.png)
 
 I've also considered using rules to catch the Tuya event then publish the MQTT in that rule.
 
@@ -69,7 +71,10 @@ NodeRed and other smart logic
 Setup a MQTT node with tele/tasmota_REPLACEWITHID/SENSOR in NodeRed. Replace the MQTT ID from the Tasmota information screen (Information > MQTT Full Topic).
 
 Add a function node that can handle temperature and/or humidity being undefined.  Optional to add information such as measurement for Graphana.
-To turn on the siren remotely. Send either ON or OFF to the MQTT topic cmnd/tasmotaREPLACEWITHID/POWER A return MQTT message returns with stat/tasmotaREPLACEWITHID/POWER
+
+
+
+To turn on the siren remotely. Send either ON or OFF to the MQTT topic cmnd/tasmota_REPLACEWITHID/POWER A return MQTT message returns with stat/tasmota_REPLACEWITHID/POWER
 
 Resources
 - https://templates.blakadder.com/neocoolcamNAS-AB02W.html

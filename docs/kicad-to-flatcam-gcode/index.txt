@@ -1,11 +1,15 @@
+# KiCad to FlatCAM GCode Workflow
+
+URL: https://docodethatmatters.com/kicad-to-flatcam-gcode/ | Date: 2021-01-01
+
 Quick reference notes for converting KiCad PCB designs to GCode for CNC milling via FlatCAM.
 
-KiCad Settings
+## KiCad Settings
 
 - Use larger traces
 - No relief thermals on GNDs
 
-FlatCAM Double-Sided PCB
+## FlatCAM Double-Sided PCB
 
 Reference: http://flatcam.org/manual/doubleside.html
 

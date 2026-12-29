@@ -1,4 +1,4 @@
-A 2017 build on a Raspberry Pi walks through the basics — the original 2017 Raspberry Pi proximity build (/raspberry-pi-bluetooth-proximity/) — and this post builds on that with a persistent scanner.
+A 2017 build on a Raspberry Pi walks through the basics — the original 2017 Raspberry Pi proximity build (https://docodethatmatters.com/raspberry-pi-bluetooth-proximity/) — and this post builds on that with a persistent scanner.
 
 Many devices (such as a tv) only broadcast Bluetooth low energy while they are on then disappears when it turns off. That means anyone standing outside your house with a laptop can tell when you're watching TV, when you get up, and when you go to bed. No pairing, no password, nothing to hack.
 
@@ -15,7 +15,13 @@ now try it with a python lib called bleak (https://bleak.readthedocs.io/en/lates
   pip install bleak. 
 
 Copy and past this into your python REPL.
+
+
+
 Output:
+
+
+
 At first glance, this might seem harmless but combined with a persistent scan, tracking becomes easy.
 
 Persistent Scanning Tool
@@ -38,7 +44,7 @@ These devices can have well known bluetooth gatt services / characteristics! Tem
 
 Ranging: how far away is a device?
 
-!Device distances on a cartesian plane (/images/distance_diagram.png)
+Image: Device distances on a cartesian plane (https://docodethatmatters.com/images/distance_diagram.png)
 
 The official way is to use the device transmission power, receiving power, and signal propagation (this value changes in a line of sight, walls, or heavy interference see quick reference (https://stackoverflow.com/a/24245724) and research paper (https://www.semanticscholar.org/paper/Evaluation-of-the-reliability-of-RSSI-for-indoor-Dong-Dargie/9e1bb0d0a75570c54c4c144c8a08e8b54721149a)).
 	distance = 10^((txpower - rssi) / (10 * signalpropagation_constant))

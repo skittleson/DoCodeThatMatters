@@ -10,10 +10,19 @@ export const getStaticPaths: GetStaticPaths = async () => {
   }));
 };
 
-export async function GET({ props }: { props: { post: CollectionEntry<'blog'> } }) {
+export async function GET({
+  props,
+  site,
+}: {
+  props: { post: CollectionEntry<'blog'> };
+  site?: URL;
+}) {
   const { post } = props;
-  const text = markdownToPlainText(post.body);
-
+  const siteUrl = site ? site.href.replace(/\/$/, '') : 'https://docodethatmatters.com';
+  const slug = stripExt(post.id);
+  const date = post.data.date?.toISOString().slice(0, 10) ?? '';
+  const header = `# ${post.data.title}\n\nURL: ${siteUrl}/${slug}/ | Date: ${date}\n\n`;
+  const text = header + markdownToPlainText(post.body);
   return new Response(text, {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   });

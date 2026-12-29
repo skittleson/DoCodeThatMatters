@@ -272,43 +272,43 @@ describe('markdownToTTSPlainText', () => {
 
 describe('markdownToPlainText', () => {
   describe('code blocks', () => {
-    it('strips fenced code markers but keeps code content', () => {
+    it('keeps fenced code block intact with fence markers', () => {
       const input = 'before\n```\nconst x = 1;\n```\nafter';
-      expect(markdownToPlainText(input)).toBe('before\nconst x = 1;\n\nafter');
+      expect(markdownToPlainText(input)).toBe('before\n```\nconst x = 1;\n```\nafter');
     });
 
-    it('strips fenced code markers with language tag but keeps code content', () => {
+    it('keeps fenced code block intact with language tag', () => {
       const input = 'before\n```typescript\nconst x = 1;\n```\nafter';
-      expect(markdownToPlainText(input)).toBe('before\nconst x = 1;\n\nafter');
+      expect(markdownToPlainText(input)).toBe('before\n```typescript\nconst x = 1;\n```\nafter');
     });
 
-    it('strips fenced code markers for multi-line code block', () => {
+    it('keeps multi-line fenced code block intact', () => {
       const input = 'before\n```\nline one\nline two\n```\nafter';
-      expect(markdownToPlainText(input)).toBe('before\nline one\nline two\n\nafter');
+      expect(markdownToPlainText(input)).toBe('before\n```\nline one\nline two\n```\nafter');
     });
 
-    it('keeps inline code text, strips backticks', () => {
+    it('keeps inline code with backticks', () => {
       expect(markdownToPlainText('Use `npm install` to install')).toBe(
-        'Use npm install to install'
+        'Use `npm install` to install'
       );
     });
 
-    it('keeps multiple inline code spans', () => {
+    it('keeps multiple inline code spans with backticks', () => {
       expect(markdownToPlainText('Set `Timezone -8` and run `time`')).toBe(
-        'Set Timezone -8 and run time'
+        'Set `Timezone -8` and run `time`'
       );
     });
 
-    it('inline code in a list item keeps text and command', () => {
+    it('inline code in a list item keeps backticks', () => {
       expect(markdownToPlainText('- Run `STATUS 7` to check status')).toBe(
-        '- Run STATUS 7 to check status'
+        '- Run `STATUS 7` to check status'
       );
     });
   });
 
   describe('prose rules work the same as markdownToText', () => {
-    it('strips headings', () => {
-      expect(markdownToPlainText('## Setup Time')).toBe('Setup Time');
+    it('keeps headings with # markers', () => {
+      expect(markdownToPlainText('## Setup Time')).toBe('## Setup Time');
     });
 
     it('strips bold', () => {
@@ -328,6 +328,58 @@ describe('markdownToPlainText', () => {
     it('removes blockquote markers', () => {
       expect(markdownToPlainText('> A quote')).toBe('A quote');
     });
+  });
+});
+
+describe('html and image cleanup', () => {
+  it('unwraps <a> tags to text (url)', () => {
+    expect(markdownToPlainText('<a href="https://example.com" title="T">text</a>')).toBe(
+      'text (https://example.com)'
+    );
+  });
+
+  it('converts images with empty alt to filename label and absolutized url', () => {
+    expect(markdownToPlainText('![](/images/a/b.jpg "Board layout")')).toBe(
+      'Image: b.jpg (https://docodethatmatters.com/images/a/b.jpg)'
+    );
+  });
+
+  it('absolutizes internal links and adds trailing slashes', () => {
+    expect(markdownToPlainText('See [post](/some-slug/) now')).toBe(
+      'See post (https://docodethatmatters.com/some-slug/) now'
+    );
+    expect(markdownToPlainText('[post](/no-slash)')).toBe(
+      'post (https://docodethatmatters.com/no-slash/)'
+    );
+  });
+
+  it('strips <details>/<summary> tags but keeps content', () => {
+    const result = markdownToPlainText('<details><summary>Hidden</summary>\nbody\n</details>');
+    expect(result).toContain('Hidden');
+    expect(result).toContain('body');
+    expect(result).not.toContain('<details');
+  });
+
+  it('removes inline SVG blocks entirely', () => {
+    const result = markdownToPlainText('before <svg width="10"><text x="1">hi</text></svg> after');
+    expect(result).not.toContain('<svg');
+    expect(result).not.toContain('hi');
+    expect(result).toContain('before');
+    expect(result).toContain('after');
+  });
+
+  it('keeps fences indented inside list items intact', () => {
+    const result = markdownToPlainText('- item\n\n  ```cpp\n  code line\n  ```\n');
+    expect(result).toContain('code line');
+    expect((result.match(/```/g) ?? []).length).toBe(2);
+  });
+
+  it('markdownToTTSPlainText strips headings, removes fenced content, keeps inline code content', () => {
+    const result = markdownToTTSPlainText('## Title\n\n```\ncode\n```\n\nUse `cmd` now');
+    expect(result).not.toContain('##');
+    expect(result).toContain('Title');
+    expect(result).not.toContain('code');
+    expect(result).toContain('Use cmd now');
   });
 });
 

@@ -29,6 +29,9 @@ Here's the repo if you want to check it out: rust\reverse\proxy (https://github.
 Why Rust? The performance has been said to be solid. The async architecture with tokio handles plenty of concurrent connections without causing any problems.
 
 Quick Start
+
+
+
 Then point your system or app proxy settings to that host and port. Simple.
 
 PopOS Setup: The Real Work
@@ -38,20 +41,35 @@ The proxy was the easy part. Getting PopOS to play nice with my work setup? That
 Docker Install (The Full Walkthrough)
 
 Docker doesn't come pre-installed on PopOS, so here's exactly what I did:
+
+
+
 Log out and back in (or run newgrp docker) to apply the group changes.
 
 GitHub Account Switching
 
 I have both a personal and work GitHub account. Here's how I switch between them:
+
+
+
 Would be nice if there was an alias or something, but this works.
 
 Flatpak x11 Fallback
 
 Some Flatpak apps don't work well with Wayland. Here's how to force x11 for VSCodium:
+
+
+
 .NET Linking
 
 I keep a local .dotnet install but link it to the system path:
+
+
+
 NVM for Node
+
+
+
 The PopOs fun window issues
 
 PopOS isn't perfect. Here's what I had to fix:
@@ -65,23 +83,41 @@ Gnome Tweaks
 Bluetooth
 
 I ditched the bluetooth adapter since it was old and caused issues with PopOs all the time. Disable the internal adapter when not needed:
+
+
+
 Audio Power Saving
 
 This was a common fix for audio issues:
+
+
+
 Wireplumber Suspend
 
 Prevent unwanted suspend:
+
+
+
 VSCodium GPU
 
 If it's crashing:
+
+
+
 How to Launch Chromium Through a Specific Proxy Server on Linux
 
 This is the part that actually makes everything usable. I run different work apps through different proxies. Here's how I launch Chromium with specific proxy settings:
+
+
+
 I have multiple of these for different work contexts. It's not elegant but it works.
 
 Flatpak Sandbox Chrome Alias
 
 For convenience, you can set an alias that launches Chromium in a sandboxed Flatpak instance with the proxy already configured:
+
+
+
 This keeps the proxy settings isolated from your regular Chrome installation and ensures the sandboxed instance respects the corporate certificate chain.
 
 The Router Setup

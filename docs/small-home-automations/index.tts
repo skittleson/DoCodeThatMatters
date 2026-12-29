@@ -34,8 +34,8 @@ Using Sonoff S31 smart plugs to be a watch dog for the cable modem.  That thing 
 MQTT Server
 
 I really needed a durable message queue.  MQTT is easy and has native support with Tasmota. Works good enough but here is a full breakdown on the setup if your interested.
-<details>
-    <summary>Full AI generated guide for mqtt setup on openwrt router</summary>
+
+    Full AI generated guide for mqtt setup on openwrt router
 
 Platform
 
@@ -43,6 +43,9 @@ Platform
 - Broker runs directly on the router itself — no separate Pi/server
 
 Install (opkg)
+
+
+
 This pulls in libmosquitto-ssl as a dependency. Installed versions:
 
 | Package | Version |
@@ -56,12 +59,21 @@ Config — UCI-managed (not raw mosquitto.conf)
 
 luci-app-mosquitto drives Mosquitto through UCI (/etc/config/mosquitto,
 option use_uci '1'), NOT by hand-editing /etc/mosquitto/mosquitto.conf.
-The raw conf file just has stock comments + one injected listener 1883
-0.0.0.0 line — the real config lives here:
+The raw conf file just has stock comments + one injected `listener 1883
+0.0.0.0` line — the real config lives here:
+
+
+
 Edit via LuCI (luci-app-mosquitto page) or uci set mosquitto.mosquitto.allow_anonymous='1'; uci commit mosquitto; /etc/init.d/mosquitto restart.
 
 Enable at boot
+
+
+
 Verify
+
+
+
 ⚠️ Known gap — no auth, no TLS
 
 - allow_anonymous '1' — any device on the LAN can publish/subscribe to
@@ -76,7 +88,7 @@ Verify
 Given this router also drives the Tasmota switches (hallway/bathroom/exterior
 lights, RF fan control) via MQTT, anonymous+no-TLS means any device on the
 WiFi can toggle those. To lock down:
-</details>
+
 
 Air Quality and Mold Prevention
 

@@ -2,7 +2,7 @@ AI;DR — This post was written with AI assistance from my own local model, then
 
 TLDR; I run a coding assistant entirely on my own hardware — a single RTX 3090 Ti with 24GB of VRAM, serving a 27B model to OpenCode over the LAN. No API bills, no data leaving the house. This post is about the two things that actually bit me: the quantization type silently corrupting output, and a single missing sampler flag causing repetition loops. Both had non-obvious fixes.
 
-I have written before about keeping things local — the Rust proxy (/building-custom-http-proxy-rust-mixed-os-workflows/), the self-hosted everything. Local LLMs are the same instinct. If the model runs on my desk, I control it, and I can leave it running.
+I have written before about keeping things local — the Rust proxy (https://docodethatmatters.com/building-custom-http-proxy-rust-mixed-os-workflows/), the self-hosted everything. Local LLMs are the same instinct. If the model runs on my desk, I control it, and I can leave it running.
 
 How I Got Here
 
@@ -25,9 +25,12 @@ The Setup
 
 The rig is a Pop!_OS box with an RTX 3090 Ti (24GB, Ampere). It runs llama.cpp (https://github.com/ggml-org/llama.cpp) as a systemd service, exposing an OpenAI-compatible API on port 8080. My editor (OpenCode) points a provider at http://<box>:8080/v1 and never knows the difference.
 
-The model is bytkim's Qwen3.8-27B-pi (https://huggingface.co/bytkim/Qwen3.8-27B-pi-GGUF), an agentic-coding fine-tune of the dense 27B, quantized to Q4KM (about 16.5GB) with its MTP head in a separate ~2GB draft file. With a q4_0 KV cache on both the main model and the draft, it fits a 200K token context window and leaves about 1GB of the card free. Generation runs about 95 tokens/second on a 6.7K-token prompt and drops to about 52 at 107K. On a coding agent that fires a lot of tool calls, that is plenty.
+The model is bytkim's Qwen3.8-27B-pi (https://huggingface.co/bytkim/Qwen3.8-27B-pi-GGUF), an agentic-coding fine-tune of the dense 27B, quantized to Q4_K_M (about 16.5GB) with its MTP head in a separate ~2GB draft file. With a q4_0 KV cache on both the main model and the draft, it fits a 200K token context window and leaves about 1GB of the card free. Generation runs about 95 tokens/second on a 6.7K-token prompt and drops to about 52 at 107K. On a coding agent that fires a lot of tool calls, that is plenty.
 
 Here is the actual command, pulled from the systemd unit that runs it today (it changed when I swapped to the pi model; see the follow-ups below):
+
+
+
 Every one of those flags is doing something specific:
 
 - -m / -md: the main model GGUF and the separate MTP draft GGUF. The Jackrong build I ran before had its MTP heads inside the main file. The pi model ships them as their own file, so the draft needs its own slice of VRAM.
@@ -35,8 +38,8 @@ Every one of those flags is doing something specific:
 - --parallel 1 — one request slot, not the default of several. I'm the only client (OpenCode, over the LAN), so reserving KV cache for concurrent requests I'll never make would just waste VRAM I need for context.
 - -ngl 99 — the one that matters most. It offloads every layer to the GPU ("number of GPU layers"). Get this wrong and llama.cpp falls back to CPU for the rest — the difference between ~170 tok/s and ~2 tok/s.
 - --ubatch-size 1024: the physical batch size llama.cpp uses internally for prompt processing. I ran 2048 on the old model. I dropped it to 1024 to make room for the draft model at 200K, and prefill barely noticed (1,366 tok/s at 50K, 1,165 at 95K).
-- --spec-draft-n-ubatch 512 / --cache-type-k-draft q40 / --cache-type-v-draft q40: the same batch and KV tricks, applied to the draft model. Its KV cache defaults to full f16. Without all three, the server OOMs at 200K before the first token.
-- --cache-type-k q40 / --cache-type-v q40 — quantizes the KV cache itself, not just the model weights, down to 4-bit. This is the flag that actually makes a 200K context window possible at all; at full-precision KV it would run out of VRAM long before 200K.
+- --spec-draft-n-ubatch 512 / --cache-type-k-draft q4_0 / --cache-type-v-draft q4_0: the same batch and KV tricks, applied to the draft model. Its KV cache defaults to full f16. Without all three, the server OOMs at 200K before the first token.
+- --cache-type-k q4_0 / --cache-type-v q4_0 — quantizes the KV cache itself, not just the model weights, down to 4-bit. This is the flag that actually makes a 200K context window possible at all; at full-precision KV it would run out of VRAM long before 200K.
 - --flash-attn on — the fused flash-attention kernel instead of the naive implementation. Faster, lower memory, no downside on Ampere.
 - --no-context-shift — turns off llama.cpp's default behavior of silently sliding old tokens out of the context window once you hit the limit. For a coding agent that depends on everything it has read and decided so far, I want a hard error at 200K, not a session that quietly forgets its first half.
 - --cache-ram 32768 / --ctx-checkpoints 8 — these two work together. llama.cpp can checkpoint prompt-cache state to host RAM so a long agentic session doesn't have to re-process the entire prompt on every turn. --cache-ram caps that at 32GB of RAM; --ctx-checkpoints 8 is how many checkpoint slots it keeps around. I've watched this cache absorb a 97K-token prompt down to 294 tokens of actual reprocessing — worth every megabyte of host RAM.
@@ -56,9 +59,9 @@ It produced garbage. Not random garbage — subtle garbage. My username came out
 
 The isolation test told the story: run it CPU-only (-ngl 0) and it was perfect. Run any part of it on the GPU and it corrupted. That pointed straight at a CUDA kernel bug for that model's linear-attention layers on Ampere cards — not something I could fix.
 
-Here is the part that took a second round to figure out: it was the quant type, not the build. IQ4XS is an "i-quant." When I tested a Q4K_M "k-quant" of the same model, on the same GPU, it ran completely clean. Same 27B model, same 4-bit target, wildly different result — because the i-quant path hit the broken kernel and the k-quant path did not.
+Here is the part that took a second round to figure out: it was the quant type, not the build. IQ4_XS is an "i-quant." When I tested a Q4_K_M "k-quant" of the same model, on the same GPU, it ran completely clean. Same 27B model, same 4-bit target, wildly different result — because the i-quant path hit the broken kernel and the k-quant path did not.
 
-The lesson: on an Ampere GPU, stick to k-quants (Q4KM, Q5KM, and friends). The i-quants (IQ*) squeeze into less VRAM, which is tempting, but they lean on kernels that are not always solid. I verify every new model with a dumb little test now — ask it to echo an exact path ten times and check the characters are right before I trust it with real work.
+The lesson: on an Ampere GPU, stick to k-quants (Q4_K_M, Q5_K_M, and friends). The i-quants (IQ*) squeeze into less VRAM, which is tempting, but they lean on kernels that are not always solid. I verify every new model with a dumb little test now — ask it to echo an exact path ten times and check the characters are right before I trust it with real work.
 
 What Flag Stops Local LLM Repetition Loops?
 
@@ -66,7 +69,7 @@ The other issue was repetition. In long agentic sessions the model would occasio
 
 When I checked the live server config, the cause was plain: I had no repetition control turned on at all. No presence penalty, no DRY sampler. With zero guard, short generations rarely hit a repeating loop, but a long session would find one and never climb out.
 
-Unsloth's model card recommends a presencepenalty of 1.5 for this model in non-thinking mode. Before changing my daily driver, I tested it — five loop-prone prompt types (long enumerations, repetitive code, the classic "continue this list" trap) at 1200 tokens each, across presencepenalty values of 0.6, 1.0, and 1.5.
+Unsloth's model card recommends a presence_penalty of 1.5 for this model in non-thinking mode. Before changing my daily driver, I tested it — five loop-prone prompt types (long enumerations, repetitive code, the classic "continue this list" trap) at 1200 tokens each, across presence_penalty values of 0.6, 1.0, and 1.5.
 
 The results were clear enough to act on:
 
@@ -75,18 +78,24 @@ The results were clear enough to act on:
 - 1.5 — also 5 of 5, but it started stopping early and wandering off-format on structured tasks.
 
 Speed was identical across all three, so there was no performance cost either way. I landed on 1.0, not the recommended 1.5 — it fixed the failure without the format-drift. One flag:
+
+
+
 Unsloth's number was a good starting point, but the right value for my workload was milder. Test it against the thing you actually do, not the thing the docs assume you do.
 
 Follow-up: unlocking the 3090 Ti, and a faster llama.cpp
 
 A while after publishing, I swapped the daily driver to a newer dense Qwen3.8 build — bytkim's Qwen3.8-27B-pi (https://huggingface.co/bytkim/Qwen3.8-27B-pi-GGUF), an agentic-coding fine-tune. Unlike the Jackrong model, its MTP head ships as a separate draft GGUF you load with -md, so the draft model wants its own slice of VRAM. At -c 200000 it would not even start — cudaMalloc failed: out of memory before the first token. The fix was three flags that shrink the draft's footprint without touching the main model's context:
+
+
+
 The draft's KV cache was defaulting to full f16 while the main model ran at q4_0. Quantizing the draft cache and halving its batch (plus dropping the main --ubatch-size to 1024) brought a 200K window back, with about 1GB of headroom left on the card. The model reads a ~188K-token prompt without falling over, which is the whole reason I run this thing instead of renting one.
 
 The thing I actually got nerd-sniped by: unlocking the card
 
 GA102 Ampere cards — the 3090, 3090 Ti, 3080 — ship with their FP16/BF16 tensor-core issue rate halved in firmware relative to the pro-grade A-series silicon. Someone reverse-engineered a kernel module (https://github.com/Zagitta/gpu-unlock) that writes the pro speed selectors before the NVIDIA driver binds the card. I installed it. A raw 8192³ GEMM confirmed it took: BF16 with FP32 accumulate went from the stock ~87 TFLOPS to 142, TF32 from ~43 to 75. That part worked exactly as advertised.
 
-Here is the catch, and it is a good lesson in not trusting a headline number. It barely helped llama.cpp. For quantized weights, llama.cpp's matmul path either uses its own INT8 kernels or dequantizes to FP16 and accumulates in FP16 — and FP16-accumulate math was never throttled on consumer cards, so the unlock has nothing to speed up. There is an env var (GGMLCUDACUBLASCOMPUTETYPE=bf16) that switches to the BF16-plus-FP32-accumulate path the unlock does touch, and at a large batch size it won about 11% on prefill. But at the batch size my 200K context actually needs (--ubatch-size 1024), that gain evaporated and small prompts got 30% slower. For an agent that sends a lot of small follow-up turns, that is a net loss, so I left it off.
+Here is the catch, and it is a good lesson in not trusting a headline number. It barely helped llama.cpp. For quantized weights, llama.cpp's matmul path either uses its own INT8 kernels or dequantizes to FP16 and accumulates in FP16 — and FP16-accumulate math was never throttled on consumer cards, so the unlock has nothing to speed up. There is an env var (GGML_CUDA_CUBLAS_COMPUTE_TYPE=bf16) that switches to the BF16-plus-FP32-accumulate path the unlock does touch, and at a large batch size it won about 11% on prefill. But at the batch size my 200K context actually needs (--ubatch-size 1024), that gain evaporated and small prompts got 30% slower. For an agent that sends a lot of small follow-up turns, that is a net loss, so I left it off.
 
 What did move the needle was boring: I rebuilt llama.cpp from a months-old checkout to current master. That alone bought 14-19% faster prefill across every prompt size, from the upstream kernel work, not from anything I tuned. The unlock is a neat trick and the card is genuinely faster at FP32-accumulate math now — it just is not the math this workload leans on. Measure the thing you run, not the benchmark on the box.
 
@@ -103,7 +112,13 @@ I benchmarked the router before trusting it with all that. Going through OmniRou
 Two things in that path did bite me. The first is that OmniRoute estimates tokens at roughly four characters per token instead of counting them. Against the pi model's real tokenizer, code comes in about 13% heavier than the estimate (272K real tokens estimated at 237K). So a code-heavy prompt can pass the router as "under 200K" and still get rejected by llama.cpp. What actually keeps sessions under the limit is OpenCode's compaction, so I dropped the model's output limit in OpenCode from 32K to 16K. That makes it compact around 184K instead of 167K.
 
 The second was a confusing error the first time an image ended up in a session:
+
+
+
 The pi model is text-only on my box, since I don't load a vision projector (--mmproj). But my OpenCode model entry didn't say what inputs it accepts, and when that's missing OpenCode assumes text and images. One line in opencode.json fixed it:
+
+
+
 How Fast Is a 3090 Ti for Local Coding in 2026?
 
 I went back through my OpenCode sessions and pulled every benchmark I ran on the 3090 Ti. These aren't apples to apples. The prompts, lengths, and quants changed along the way. But the shape of it holds up: MoE models were fast and I kept leaving them, and every dense model was slow until speculative decoding showed up.
@@ -112,7 +127,7 @@ I went back through my OpenCode sessions and pulled every benchmark I ran on the
 |---|---|---|---|---|---|
 | May 31 | gpt-oss-120b, experts in system RAM | 117B MoE | ~11 | 128K | A 7K-token prompt took ~88 s before the first token. OpenCode gave up at 30 s. |
 | May 31 | gpt-oss-20b | MoE | 161 | 128K | Everything in VRAM. That ~88 s became ~1 s. |
-| Jun 1 | Gemma 4 31B, Q4KM | dense | 31 | 48K | Usable, but a 2,400-token answer took 77 s. |
+| Jun 1 | Gemma 4 31B, Q4_K_M | dense | 31 | 48K | Usable, but a 2,400-token answer took 77 s. |
 | Jun 1 | Gemma 4 26B-A4B | MoE | 122 | 48K | About 4x the dense 31B on the same card. |
 | Jun 10 | Qwen3.6 40B, partly on CPU | dense | 5.7 | — | A few layers spilled to the CPU. That's what it costs. |
 | Jun 13 | Qwen3.6-35B-A3B, Claude 4.7 distilled | MoE | ~165 | 128K | My first daily driver. |
@@ -120,9 +135,9 @@ I went back through my OpenCode sessions and pulled every benchmark I ran on the
 | Jun 16 | Qwen3.6-35B-A3B Wasserstein | MoE | 170.5, then 174 | 224K | +1500 MHz on the VRAM bought 2%. |
 | Jun 16 | Qwen3.6-27B | dense | 49.3 | 32K | Smarter, and 3.5x slower. |
 | Jun 17 | Qwopus3.6-27B v2 + MTP | dense | 108 clean, 68 on a real refactor | 128K | The first Qwen where MTP worked in llama.cpp. |
-| Jul 11 | Qwopus3.6-27B Coder + MTP, Q4KM | dense | 80 benchmark, ~61 real | 112K | Slower than v2, but tuned for agent work. |
+| Jul 11 | Qwopus3.6-27B Coder + MTP, Q4_K_M | dense | 80 benchmark, ~61 real | 112K | Slower than v2, but tuned for agent work. |
 | Aug 17 | Same, q4_0 KV cache | dense | 60.7 | 200K | Gave up 8% of speed for 200K context. |
-| Aug 17 | Jackrong Qwen3.8-27B + MTP, Q4KM | dense hybrid | 76.7 | 200K | The k-quant that didn't corrupt. |
+| Aug 17 | Jackrong Qwen3.8-27B + MTP, Q4_K_M | dense hybrid | 76.7 | 200K | The k-quant that didn't corrupt. |
 | Sep 23 | Same, rebuilt llama.cpp | dense hybrid | 53–58, then 62.0 | 200K | Rebuild plus dropping --spec-draft-p-min. Also where I caught DRY corrupting paths. |
 | Oct 25 | Qwen3.8-27B-pi + MTP draft | dense hybrid | 95 at 6.7K, 52 at 107K | 200K | Faster than the Jackrong build at every prompt size. |
 

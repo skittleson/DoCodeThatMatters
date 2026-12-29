@@ -12,7 +12,7 @@ The firmware follows a standard Bluetooth GATT server for a microcontroller.
 - the builtin led is set.
 - service and characteristic uuids are unique
 - name of device is ToggleRelay
-- CHIPCHARACTERISTICUUID is the microcontrollers's chip id
+- CHIP_CHARACTERISTIC_UUID is the microcontrollers's chip id
 
 GitHub source (https://github.com/skittleson/BluetoothRelayToggle/blob/main/ToggleRelay.ino)
 
