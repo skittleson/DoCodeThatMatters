@@ -1,5 +1,5 @@
 ---
-title: "I run everything local now"
+title: "I replaced Anthropic with three machines under my desk"
 keywords: 
     - local models
     - qwen4
@@ -12,16 +12,15 @@ keywords:
     - qwen3.8-flash-next
 date: 2026-12-28
 description: Why I moved to local models only. Privacy is the main reason. Keeping up is the hard part, not the electricity cost. I run Qwen3.8-Flash-Next and a decider model on a Bosgame M5 with Strix Halo. An RTX 3090 Ti runs two Qwen models on Strata. A Framework 16 with a 5070 handles small models and speech-to-text.
-image: /images/local-models-fleet.jpg
-alt: "A dark diagram of three local AI machines: a mini PC labeled 128GB unified, a desktop tower with a 3090 Ti graphics card, and an open laptop labeled 5070."
+image: /images/local-models-bench.jpg
+alt: "December 2026 numbers. Tokens per second, one request, quiet box."
 imageWidth: 1200
-imageHeight: 800
+imageHeight: 549
 priority: 0.9
 draft: false
 ---
 
-
-It's time to move to local models only. There are several reasons why, but I think the main one is privacy and Anthropic's inability to serve the individual developers who built its market.
+I replaced Anthropic with three machines under my desk. There are several reasons why, but I think the main one is privacy and Anthropic's inability to serve the individual developers who built its market.
 
 I've been a big advocate of local models for most of this year and some of last year as well because I've been running a lot of my smaller tasks and non-critical systems. I went all-in on local models in early August and started shifting away from Anthropic altogether. I still spin up a frontier model now and then to see what I'm missing, but for the most part all my work runs local.
 

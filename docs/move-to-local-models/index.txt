@@ -1,4 +1,4 @@
-It's time to move to local models only. There are several reasons why, but I think the main one is privacy and Anthropic's inability to serve the individual developers who built its market.
+I replaced Anthropic with three machines under my desk. There are several reasons why, but I think the main one is privacy and Anthropic's inability to serve the individual developers who built its market.
 
 I've been a big advocate of local models for most of this year and some of last year as well because I've been running a lot of my smaller tasks and non-critical systems. I went all-in on local models in early August and started shifting away from Anthropic altogether. I still spin up a frontier model now and then to see what I'm missing, but for the most part all my work runs local.
 
