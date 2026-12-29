@@ -9,6 +9,7 @@ const blog = defineCollection({
     date: z.coerce.date().optional(),
     modified: z.coerce.date().optional(),
     image: z.string().optional(),
+    video: z.string().optional(),
     alt: z.string().optional(),
     imageWidth: z.number().optional(),
     imageHeight: z.number().optional(),

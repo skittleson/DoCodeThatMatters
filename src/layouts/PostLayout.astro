@@ -12,7 +12,7 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { title, description, date, modified, image, alt, imageWidth, imageHeight, keywords, audio = true, faq } = post.data;
+const { title, description, date, modified, image, video, alt, imageWidth, imageHeight, keywords, audio = true, faq } = post.data;
 
 const siteUrl = Astro.site ? Astro.site.href.replace(/\/$/, '') : '';
 const postUrl = new URL(`/${stripExt(post.id)}/`, Astro.site).href;
@@ -103,6 +103,8 @@ const isLocalImage = image && image.startsWith('/images/');
 const localWebp = isLocalImage
   ? image.replace(/\.[^.]+$/, '.webp')
   : null;
+
+const ytId = video ? (video.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/) || [])[1] : undefined;
 ---
 
 <BaseLayout
@@ -196,7 +198,26 @@ const localWebp = isLocalImage
               </div>
             )}
 
-            {image && (
+            {ytId ? (
+              <figure class="mb-6">
+                <div style="position:relative;width:100%;aspect-ratio:16/9;">
+                  <iframe
+                    src={`https://www.youtube-nocookie.com/embed/${ytId}`}
+                    title={title}
+                    frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen
+                    style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0.375rem;"
+                  ></iframe>
+                </div>
+                {alt && (
+                  <figcaption class="text-xs mt-1 text-center" style="color: var(--color-text-muted);">
+                    {alt}
+                  </figcaption>
+                )}
+              </figure>
+            ) : image && (
               <figure itemprop="image" itemscope itemtype="https://schema.org/ImageObject" class="mb-6">
                 {isLocalImage ? (
                   <picture>

@@ -14,6 +14,7 @@ date: 2026-12-28
 description: Why I moved to local models only. Privacy is the main reason. Keeping up is the hard part, not the electricity cost. I run Qwen3.8-Flash-Next and a decider model on a Bosgame M5 with Strix Halo. An RTX 3090 Ti runs two Qwen models on Strata. A Framework 16 with a 5070 handles small models and speech-to-text.
 image: /images/local-models-bench.jpg
 alt: "December 2026 numbers. Tokens per second, one request, quiet box."
+video: https://www.youtube.com/watch?v=ci08T5uKMRE
 imageWidth: 1200
 imageHeight: 549
 priority: 0.9
