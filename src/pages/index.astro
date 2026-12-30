@@ -9,6 +9,75 @@ const sortedPosts = posts.sort(
   (a, b) => (b.data.date?.valueOf() ?? 0) - (a.data.date?.valueOf() ?? 0)
 );
 
+const featuredSlugs = ['home-automation-overnight-success', 'hacking-sony-a6000-for-modernization'];
+
+const shelves: { title: string; slugs: string[] }[] = [
+  {
+    title: 'SMART HOME & AUTOMATION',
+    slugs: [
+      'automate-sprinkler-with-tasmota',
+      'the-infinite-echo-state-mirror-bug',
+      'raspberry-pi-bluetooth-proximity',
+      'neosiren-tasmota-local-first-cloud-assisted-iot',
+      'automate-cleaning-of-air-conditioner-condensate-drain-line',
+      'i-scanned-the-ble-devices-around-my-house',
+      'research-bluetooth-proximity',
+      'yet-another-garage-door-opener',
+      'power-switch-monitor',
+    ],
+  },
+  {
+    title: 'SONY CAMERA SERIES',
+    slugs: ['hacking-sony-a6000-more', 'sony-a6000-a6400-research', 'sony-camera-part3'],
+  },
+  {
+    title: 'CODE, BENCH & NOTES',
+    slugs: [
+      '3dprinter-duplicator-i3-upgrade',
+      'burst-superres',
+      'emails_out_of_control',
+      'oauth-token-exchange-sso-demo',
+      'software-engineering-lessons',
+      'running-local-llms-for-coding',
+      'skateboard-gear',
+      'linux-wifi-hotspot-usb3',
+      'onboarding-devs',
+      'chocolately-for-devs',
+      'strata-qwen3-8-flash-next-rtx-3090',
+      'top-nuget-packages',
+      'building-custom-http-proxy-rust-mixed-os-workflows',
+      'json-to-s3-with-google-recaptcha',
+      'asp-net-xss-protection',
+      'm5-strix-halo-local-llm-server',
+      'move-to-local-models',
+    ],
+  },
+];
+
+const bySlug = new Map(sortedPosts.map((p) => [stripExt(p.id), p]));
+
+// Every live post appears exactly once: featured + shelves, then any unmapped
+// post falls back to CODE, BENCH & NOTES in date-descending order.
+const claimed = new Set<string>([...featuredSlugs, ...shelves.flatMap((s) => s.slugs)]);
+const fallback = sortedPosts
+  .filter((p) => !claimed.has(stripExt(p.id)))
+  .map((p) => stripExt(p.id));
+shelves[shelves.length - 1].slugs.push(...fallback);
+
+const renderedIds = new Set<string>([
+  ...featuredSlugs,
+  ...shelves.flatMap((s) => s.slugs),
+]);
+if (renderedIds.size !== sortedPosts.length || sortedPosts.some((p) => !renderedIds.has(stripExt(p.id)))) {
+  throw new Error('Home page: a live post was rendered twice or dropped');
+}
+
+const featured = featuredSlugs.map((slug) => bySlug.get(slug)!);
+const shelfSections = shelves.map((shelf) => ({
+  title: shelf.title,
+  posts: shelf.slugs.map((slug) => bySlug.get(slug)!),
+}));
+
 const formatDate = (d: Date) =>
   d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 ---
@@ -17,62 +86,98 @@ const formatDate = (d: Date) =>
   <main class="container mx-auto px-4 py-8" itemscope itemtype="https://schema.org/WebPage">
     <h1 itemprop="name" class="sr-only">Do Code That Matters - Home Page</h1>
 
-    <div class="lg:grid lg:grid-cols-3 lg:gap-12">
-      <!-- Post list -->
-      <div class="lg:col-span-2" itemscope itemtype="http://schema.org/BreadcrumbList">
-        {sortedPosts.map((post, index) => (
-          <div
-            itemprop="itemListElement"
-            itemscope
-            itemtype="http://schema.org/ListItem"
-            class="mb-7 pb-7"
-            style="border-bottom: 1px solid var(--color-border);"
-          >
-            <h2 class="text-lg font-bold mb-1 leading-snug">
-              <a
-                itemprop="item"
-                href={`/${stripExt(post.id)}/`}
-                style="color: var(--color-accent);"
-                class="hover:underline"
-              >
-                <span itemprop="name">{post.data.title}</span>
-              </a>
-            </h2>
-            <meta itemprop="position" content={String(index + 1)} />
-            <div class="flex items-baseline gap-3 flex-wrap">
-              {post.data.date && (
-                <time
-                  datetime={post.data.date.toISOString()}
-                  class="text-xs font-mono shrink-0"
-                  style="color: var(--color-text-muted);"
-                >
-                  {formatDate(post.data.date)}
-                </time>
-              )}
-              {post.data.description && (
-                <p class="text-sm font-mono m-0" style="color: var(--color-text-muted);">
-                  {post.data.description}
-                </p>
-              )}
-            </div>
+    <style>
+      .feat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2.5rem; }
+      .feat { display: block; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; }
+      .feat:hover { border-color: var(--color-accent); text-decoration: none; }
+      .feat-img { display: block; width: 100%; height: 180px; object-fit: cover; }
+      .feat-body { padding: 1rem 1.15rem 1.05rem; }
+      .feat-title { font-size: 1.3rem; line-height: 1.25; font-weight: 700; color: var(--color-accent); margin-bottom: 0.45rem; }
+      .feat:hover .feat-title { text-decoration: underline; }
+      .feat-desc { font-size: 0.85rem; line-height: 1.5; color: var(--color-text-muted); }
+      .feat-meta { display: flex; align-items: center; gap: 0.6em; margin-top: 0.6rem; font-size: 0.72rem; color: var(--color-text-muted); }
+      .cols { display: grid; grid-template-columns: 2fr 1fr; gap: 3rem; }
+      .shelf { margin-bottom: 2.25rem; }
+      .shelf-head { display: flex; align-items: baseline; gap: 0.75em; padding-bottom: 0.5rem; border-bottom: 1px solid var(--color-border); margin-bottom: 0.25rem; }
+      .shelf-head h3 { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; color: var(--color-text-muted); }
+      .count { font-size: 0.75rem; color: var(--color-text-muted); opacity: 0.75; }
+      .row { display: flex; gap: 0.9rem; padding: 0.85rem 0; border-bottom: 1px solid var(--color-border); align-items: flex-start; }
+      .row:last-child { border-bottom: none; }
+      .thumb { width: 104px; height: 68px; object-fit: cover; border-radius: 6px; flex-shrink: 0; border: 1px solid var(--color-border); background: var(--color-surface); }
+      .row-body { flex: 1; min-width: 0; }
+      .row-title { display: inline-block; font-size: 0.95rem; font-weight: 700; line-height: 1.35; }
+      .row-meta { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.25rem; }
+      .row-meta time { font-size: 0.72rem; color: var(--color-text-muted); flex-shrink: 0; }
+      .row-meta p { font-size: 0.8rem; color: var(--color-text-muted); line-height: 1.45; }
+      .vidtag { font-size: 0.68rem; color: var(--color-text-muted); border: 1px solid var(--color-border); border-radius: 4px; padding: 0.05em 0.45em; flex-shrink: 0; }
+      .cta { margin-top: 1rem; font-size: 0.85rem; color: var(--color-text-muted); }
+      .cta a.btn { display: inline-block; margin-top: 0.9rem; padding: 0.5rem 1rem; border-radius: 6px; background: var(--color-accent); color: var(--color-bg); font-size: 0.85rem; }
+      .cta a.btn:hover { text-decoration: none; filter: brightness(1.1); }
+
+      @media (max-width: 767px) {
+        .feat-grid { grid-template-columns: 1fr; }
+        .feat-img { height: 150px; }
+        .cols { grid-template-columns: 1fr; gap: 2rem; }
+        .thumb { width: 80px; height: 54px; }
+      }
+    </style>
+
+    <div class="feat-grid">
+      {featured.map((post) => (
+        <a class="feat" href={`/${stripExt(post.id)}/`}>
+          <img class="feat-img" src={post.data.image} alt={post.data.alt ?? post.data.title} loading="lazy" />
+          <div class="feat-body">
+            <h2 class="feat-title">{post.data.title}</h2>
+            {post.data.description && <p class="feat-desc">{post.data.description}</p>}
+            {post.data.date && (
+              <div class="feat-meta">
+                <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+              </div>
+            )}
           </div>
+        </a>
+      ))}
+    </div>
+
+    <div class="cols">
+      <div>
+        {shelfSections.map((shelf) => (
+          <section class="shelf">
+            <div class="shelf-head">
+              <h3>{shelf.title}</h3>
+              <span class="count">{shelf.posts.length} posts</span>
+            </div>
+            {shelf.posts.map((post) => (
+              <div class="row">
+                {post.data.image && (
+                  <img class="thumb" src={post.data.image} alt={post.data.alt ?? post.data.title} loading="lazy" />
+                )}
+                <div class="row-body">
+                  <a class="row-title" href={`/${stripExt(post.id)}/`} style="color: var(--color-accent);">
+                    {post.data.title}
+                  </a>
+                  <div class="row-meta">
+                    {post.data.date && (
+                      <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                    )}
+                    {(post.data as any).video && <span class="vidtag">&#9654; video</span>}
+                    {post.data.description && <p>{post.data.description}</p>}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </section>
         ))}
 
         <!-- Bottom CTA -->
-        <p class="font-mono text-sm" style="color: var(--color-text-muted);">
+        <p class="cta">
           I write about what I build — and I build for clients too.
+          <a class="btn" href="/about/#contact">Consulting &amp; contract work &rarr;</a>
         </p>
-        <a
-          href="/about/#contact"
-          class="inline-block text-sm px-4 py-2 rounded mt-4"
-          style="background: var(--color-accent); color: var(--color-bg);"
-        >
-          Consulting &amp; contract work &rarr;
-        </a>
       </div>
 
       <!-- Sidebar -->
-      <aside class="mt-10 lg:mt-0">
+      <aside>
         <ContactInfo />
       </aside>
     </div>
