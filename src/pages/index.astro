@@ -75,7 +75,9 @@ if (renderedIds.size !== sortedPosts.length || sortedPosts.some((p) => !rendered
 const featured = featuredSlugs.map((slug) => bySlug.get(slug)!);
 const shelfSections = shelves.map((shelf) => ({
   title: shelf.title,
-  posts: shelf.slugs.map((slug) => bySlug.get(slug)!),
+  posts: shelf.slugs
+    .map((slug) => bySlug.get(slug)!)
+    .sort((a, b) => (b.data.date?.valueOf() ?? 0) - (a.data.date?.valueOf() ?? 0)),
 }));
 
 const formatDate = (d: Date) =>
