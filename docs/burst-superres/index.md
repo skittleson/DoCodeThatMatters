@@ -125,3 +125,5 @@ gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt
 ## What's left
 
 It has only been tested on Linux. The macOS, Windows and Linux ARM64 builds come out of CI and nobody has launched them yet. Try one and [open an issue](https://github.com/skittleson/burst-superres/issues) if it breaks.
+
+[Get new posts by email](#newsletterForm). No spam, unsubscribe any time.
