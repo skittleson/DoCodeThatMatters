@@ -1,11 +1,85 @@
 # Design System — Code That Matters
 
 Source of truth for the blog (Astro site) and the ebook (`blog.epub`).
-Aesthetic: **technical field journal** — typographic only, no decoration.
-Mono headings + hairline rules + one teal accent read like an engineer's lab
-notebook in any reader.
+Aesthetic: **technical field journal** — typographic discipline, no decoration.
+Since Dec 2026 the published site runs the **Build Wall** direction: the site
+is organized as a builder's workbench ("this guy builds stuff") — photos of
+physical work lead, dates are stamped metadata, sections are shelves of
+finished projects, not a reverse-chron feed. The EPUB stays typographic-only.
 
-## Palette
+## Site design system — Build Wall (approved Dec 30 2026)
+
+**Aesthetic:** industrial workbench / evidence board — the bench, not the
+feed. Stencil signage, evidence photos, stamped spec plates. The page reads
+like the front of a machine shop; photography is the proof, nothing
+decorates over it.
+
+**Typography** (all OFL, self-hosted from `public/fonts/` — no CDN, fits
+static GitHub Pages):
+
+- **Display / signage:** Big Shoulders Display 700–900, all caps, tight
+  tracking. Used ONLY for the hero sign and section headers. Confined so it
+  stays loud-but-intentional.
+- **Body / descriptions:** Chivo (400/700). Relieves the small-size strain
+  Inconsolata had for post descriptions.
+- **Machine text:** Inconsolata unchanged — dates, stamps, slugs, captions,
+  code, admin surface. The identity anchor.
+
+**Site palette** (tokens; EPUB keeps its own table below):
+
+| Token | Dark | Light | Use |
+|---|---|---|---|
+| `bg` | `#0f1317` | `#f6f5f1` | Graphite ground |
+| `surface` | `#171d24` | `#ffffff` | Tiles, plates |
+| `surface-2` | `#1e2630` | `#efeee8` | Empty photo placeholders |
+| `text` | `#d5dce3` | `#1a1a1a` | Titles, body |
+| `muted` | `#7f8a94` | `#6b7280` | Stamped dates, captions |
+| `accent` | `#39c5cf` | `#0b6e75` | Links, rules, hover only |
+| `stamp` | `#e76f2f` | `#c65a1e` | **Safety orange — stamp paint only**: BUILD/NOTES tags, section stamps, photo corner marks. Never glowing, never a gradient. |
+| `cream` | `#f2ede4` | `#f2ede4` | Tiny areas only: spec plates on photo tiles |
+| `rule` | `rgba(213,222,227,0.14)` | `rgba(26,26,26,0.16)` | Hairlines |
+
+One teal accent for links/rules (as before); safety orange is the single
+functional addition and stays confined to stamps/tags. No second accent may
+be introduced.
+
+**Home page layout:**
+
+1. **Hero (full-bleed, ~40–55vh):** newest physical build photo, edges
+   darkened into the ground. Left-aligned stencil title + one-line sub
+   ("48 field notes. Everything here got built."). No bio block, no kicker
+   chip. Capped so the ledger begins immediately below the fold.
+2. **Four bench sections** stacked vertically, stamped headers: Hardware
+   Hacking · Local AI & Models · Home Automation · Engineering Notes.
+3. **Asymmetric evidence board per bench:** one large 16:9 featured build +
+   smaller tiles beside it. Each tile: photo, title (Chivo bold), one-line
+   description, stamped plate bottom-right (date in Inconsolata muted +
+   BUILD/NOTES tag). Benches are internally date-ordered.
+4. **Contact/about demoted to a footer "shop card"** — one hairline-ruled
+   block. No sidebar competing with the work.
+
+**Motion:** minimal-functional only. Tile hover = 2px lift + border tint.
+No scroll choreography, no entrance animations.
+
+**Spacing:** 4px base; compact ledger rhythm (12–16px) inside benches,
+generous (48–64px) between sections. Medium-high density — a shop index,
+not a magazine.
+
+**Departures from category norms (deliberate, approved):**
+
+1. Full-bleed photo hero with stencil signage — personal tech blogs open
+   with a text masthead; we open with a shop sign. Fastest proof of
+   "this guy builds stuff."
+2. Photo-first, grouped-by-build organization with dates demoted to stamped
+   metadata — inverts the reverse-chron norm. The homepage answers "what did
+   he make," not "what did he publish when."
+
+**Risks accepted:** image-heavy homepage (hero capped, ledger below fold);
+second accent (confined to stamps); return visitors lose the chronological
+feed (mitigated by date-ordered benches); three font families to self-host
+(all OFL; Big Shoulders confined to hero + section headers).
+
+## Palette (EPUB — unchanged)
 
 | Token | Value | Use |
 |---|---|---|

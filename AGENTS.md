@@ -131,3 +131,19 @@ gh api repos/skittleson/DoCodeThatMatters/pages/builds/latest --jq '.status+" "+
 
 - Tests: `uv run pytest` (Python unit tests for main.py).
 - Build gates: xml + PWA validators run automatically at the end of `npm run build`.
+
+## Site design system — Build Wall (approved Dec 30 2026)
+
+Full spec lives in `DESIGN.md`. Key constraints when touching the site:
+
+- **Evidence-first organization** — photos lead, dates are stamped metadata.
+  The home page is a workbench, not a reverse-chron feed.
+- **Typography:** Big Shoulders Display (signage, hero + section headers only),
+  Chivo (body/descriptions), Inconsolata (machine text — dates, stamps, code, admin).
+  All three OFL, self-hosted from `public/fonts/`, no CDN.
+- **Palette:** graphite ground, teal accent for links/rules, safety orange as
+  stamp paint ONLY (BUILD/NOTES tags, corner marks). One teal accent; no second
+  accent may be introduced.
+- **Verify with pixels:** screenshot the home page at 1280px and 390px, both
+  themes, before commit. The hero and evidence-board components are checked
+  individually before the assembled page.
