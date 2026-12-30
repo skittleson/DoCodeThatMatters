@@ -18,7 +18,7 @@ alt: Burst Super-Res merging an 8-shot Sony A6000 canyon burst, with a before/af
 imageWidth: 1600
 imageHeight: 1025
 priority: 0.8
-video: https://youtu.be/hj_03L3tuYA
+video: https://youtu.be/NYbpA43pdAw
 ---
 
 > **AI;DR:** I wrote the first draft, AI helped me edit and rewrite it, and I made the final pass.
